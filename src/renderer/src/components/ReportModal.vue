@@ -344,7 +344,7 @@ onUnmounted(() => {
 
 .retry-btn {
   @apply px-4 py-2 bg-primary text-primary-foreground rounded-md;
-  @apply hover:bg-primary/90 transition-colors duration-200;
+  @apply hover:bg-primary/90 transition-colors;
   @apply flex items-center gap-2;
 }
 
@@ -441,7 +441,7 @@ onUnmounted(() => {
 
 .copy-btn {
   @apply px-4 py-2 bg-primary text-primary-foreground rounded-md;
-  @apply hover:bg-primary/90 transition-colors duration-200;
+  @apply hover:bg-primary/90 transition-colors;
   @apply flex items-center gap-2 text-sm;
   @apply disabled:opacity-50 disabled:cursor-not-allowed;
 }
@@ -456,7 +456,7 @@ onUnmounted(() => {
 }
 
 .report-stream-header {
-  @apply flex items-center justify-between gap-2 mb-2 font-medium text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer;
+  @apply flex items-center justify-between gap-2 mb-2 font-medium text-muted-foreground hover:text-foreground transition cursor-pointer;
 }
 
 .report-stream-header i:first-child {
@@ -464,7 +464,7 @@ onUnmounted(() => {
 }
 
 .report-stream-toggle {
-  @apply text-muted-foreground transition-all duration-200 hover:text-foreground;
+  @apply text-muted-foreground transition hover:text-foreground;
 }
 
 .report-stream-toggle.collapsed {

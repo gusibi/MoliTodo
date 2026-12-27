@@ -10,7 +10,7 @@
           :class="`kanban-column-icon--${status}`" aria-hidden="true" />
         <span>{{ columnConfig.title }}</span>
       </div>
-      <div class="kanban-column-count">
+      <div class="kanban-column-count" :key="tasks.length">
         {{ tasks.length }}
       </div>
     </div>

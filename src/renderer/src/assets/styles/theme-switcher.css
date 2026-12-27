@@ -7,7 +7,7 @@
 .theme-switcher-option {
   @apply flex items-center gap-2 px-3 py-2 rounded-lg border border-border 
          bg-card text-card-foreground 
-         hover:bg-accent hover:text-accent-foreground transition-all duration-200
+         hover:bg-accent hover:text-accent-foreground transition
          text-sm font-medium cursor-pointer min-w-0 flex-shrink-0;
 }
 

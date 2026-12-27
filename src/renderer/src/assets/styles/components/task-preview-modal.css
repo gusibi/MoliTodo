@@ -2,12 +2,12 @@
 
 .task-preview-modal-overlay {
   @apply fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-md;
-  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 .task-preview-dialog {
   @apply bg-background rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col border border-border;
-  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: ui-open var(--motion-enter) var(--motion-ease);
 }
 
 /* 原始输入内容展示区域 */
@@ -24,7 +24,7 @@
 }
 
 .task-preview-copy-btn {
-  @apply absolute top-5 right-5 w-7 h-7 border-0 rounded-md bg-background hover:bg-accent cursor-pointer flex items-center justify-center transition-all duration-300 text-muted-foreground hover:text-foreground;
+  @apply absolute top-5 right-5 w-7 h-7 border-0 rounded-md bg-background hover:bg-accent cursor-pointer flex items-center justify-center transition text-muted-foreground hover:text-foreground;
 }
 
 .task-preview-copy-btn:disabled {
@@ -90,7 +90,7 @@
 }
 
 .task-preview-close-btn {
-  @apply w-8 h-8 border-0 rounded-md bg-transparent hover:bg-accent cursor-pointer flex items-center justify-center transition-all duration-200 text-muted-foreground hover:text-foreground;
+  @apply w-8 h-8 border-0 rounded-md bg-transparent hover:bg-accent cursor-pointer flex items-center justify-center transition text-muted-foreground hover:text-foreground;
 }
 
 .task-preview-close-btn:hover {
@@ -98,7 +98,7 @@
 }
 
 .task-preview-header-btn {
-  @apply w-8 h-8 border-0 rounded-md bg-secondary hover:bg-accent cursor-pointer flex items-center justify-center transition-all duration-300 text-sm;
+  @apply w-8 h-8 border-0 rounded-md bg-secondary hover:bg-accent cursor-pointer flex items-center justify-center transition text-sm;
 }
 
 .task-preview-header-btn:hover {
@@ -164,7 +164,7 @@
 }
 
 .task-preview-item {
-  @apply bg-card border border-border rounded-lg p-4 transition-all duration-300 hover:shadow-md hover:border-primary/50 hover:-translate-y-0.5;
+  @apply bg-card border border-border rounded-lg p-4 transition hover:shadow-md hover:border-primary/50 hover:-translate-y-0.5;
 }
 
 .task-preview-item:hover {
@@ -237,7 +237,7 @@
 .task-preview-input,
 .task-preview-select,
 .task-preview-textarea {
-  @apply w-full p-3 px-4 border border-border rounded-lg bg-background text-foreground text-sm transition-all duration-200;
+  @apply w-full p-3 px-4 border border-border rounded-lg bg-background text-foreground text-sm transition;
 }
 
 .task-preview-input:focus,
@@ -261,7 +261,7 @@
 
 /* 输入框样式 */
 .task-preview-input-main {
-  @apply w-full py-2 px-3 border border-border rounded-lg text-base font-medium leading-normal bg-background transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
+  @apply w-full py-2 px-3 border border-border rounded-lg text-base font-medium leading-normal bg-background transition focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
 }
 
 .task-preview-input-main:focus {
@@ -269,7 +269,7 @@
 }
 
 .task-preview-input-meta {
-  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
+  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background transition focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
 }
 
 .task-preview-input-meta:focus {
@@ -281,7 +281,7 @@
 }
 
 .task-preview-select-meta {
-  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background cursor-pointer transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
+  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background cursor-pointer transition focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
 }
 
 .task-preview-select-meta:focus {
@@ -289,7 +289,7 @@
 }
 
 .task-preview-input-note {
-  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
+  @apply w-full py-2 px-3 border border-border rounded-md text-sm leading-normal bg-background transition focus:border-primary focus:ring-2 focus:ring-primary/20 hover:border-accent-foreground;
 }
 
 .task-preview-input-note:focus {
@@ -305,7 +305,7 @@
 
 /* 删除按钮样式 */
 .task-preview-delete-btn {
-  @apply flex items-center justify-center w-8 h-8 p-0 border-0 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 cursor-pointer transition-all duration-200 text-sm;
+  @apply flex items-center justify-center w-8 h-8 p-0 border-0 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 cursor-pointer transition text-sm;
 }
 
 .task-preview-delete-btn:hover {
@@ -329,7 +329,7 @@
 }
 
 .task-preview-btn {
-  @apply px-4 py-2 rounded-md font-medium text-sm cursor-pointer transition-all duration-200 min-w-20 text-center border;
+  @apply px-4 py-2 rounded-md font-medium text-sm cursor-pointer transition min-w-20 text-center border;
 }
 
 .task-preview-btn-secondary {
@@ -353,28 +353,6 @@
 }
 
 /* 动画 */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    backdrop-filter: blur(0px);
-  }
-  to {
-    opacity: 1;
-    backdrop-filter: blur(8px);
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-30px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -470,7 +448,7 @@
 }
 
 .task-preview-stream-header {
-  @apply flex items-center justify-between gap-2 mb-2 font-medium text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer;
+  @apply flex items-center justify-between gap-2 mb-2 font-medium text-muted-foreground hover:text-foreground transition cursor-pointer;
 }
 
 .task-preview-stream-header i:first-child {
@@ -478,7 +456,7 @@
 }
 
 .task-preview-stream-toggle {
-  @apply text-muted-foreground transition-all duration-200 hover:text-foreground;
+  @apply text-muted-foreground transition hover:text-foreground;
 }
 
 .task-preview-stream-toggle.collapsed {
@@ -499,11 +477,11 @@
 }
 
 .task-preview-steps-header {
-  @apply flex items-center justify-between gap-2 mb-2 p-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer bg-muted/10 rounded-md border border-border;
+  @apply flex items-center justify-between gap-2 mb-2 p-2 text-xs font-medium text-muted-foreground hover:text-foreground transition cursor-pointer bg-muted/10 rounded-md border border-border;
 }
 
 .task-preview-steps-toggle {
-  @apply text-muted-foreground transition-all duration-200 hover:text-foreground;
+  @apply text-muted-foreground transition hover:text-foreground;
 }
 
 .task-preview-steps-toggle.collapsed {
@@ -543,7 +521,7 @@
 }
 
 .task-preview-step-delete-btn {
-  @apply w-6 h-6 border-0 rounded bg-destructive/10 hover:bg-destructive/20 text-destructive cursor-pointer flex items-center justify-center transition-all duration-200 text-xs;
+  @apply w-6 h-6 border-0 rounded bg-destructive/10 hover:bg-destructive/20 text-destructive cursor-pointer flex items-center justify-center transition text-xs;
 }
 
 .task-preview-step-delete-btn:hover {

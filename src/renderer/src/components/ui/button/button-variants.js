@@ -7,7 +7,7 @@ import { cva } from 'class-variance-authority'
 export const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md',
-    'font-medium outline-none transition-colors duration-150',
+    'ui-button font-medium outline-none',
     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
     'disabled:pointer-events-none disabled:opacity-50'
   ].join(' '),

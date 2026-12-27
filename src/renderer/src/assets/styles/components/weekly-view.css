@@ -17,7 +17,7 @@
 }
 
 .weekly-nav-btn {
-  @apply flex items-center justify-center w-9 h-9 border border-border bg-card text-foreground rounded-lg cursor-pointer transition-all duration-200 text-sm hover:bg-accent hover:text-accent-foreground hover:border-primary active:scale-95;
+  @apply flex items-center justify-center w-9 h-9 border border-border bg-card text-foreground rounded-lg cursor-pointer transition text-sm hover:bg-accent hover:text-accent-foreground hover:border-primary;
 }
 
 .weekly-nav-prev,
@@ -97,7 +97,7 @@
 }
 
 .weekly-time-slot-row {
-  @apply flex border-b border-border/30 min-h-[80px] transition-all duration-200;
+  @apply flex border-b border-border/30 min-h-[80px] transition;
   flex-shrink: 0;
 }
 
@@ -141,7 +141,7 @@
 
 /* Task cards */
 .weekly-task-card-base {
-  @apply relative bg-card border border-border rounded-md p-2 cursor-pointer transition-all duration-200 overflow-hidden hover:bg-accent/50 hover:-translate-y-px hover:shadow-md;
+  @apply relative bg-card border border-border rounded-md p-2 cursor-pointer transition overflow-hidden hover:bg-accent/50 hover:-translate-y-px hover:shadow-md;
 }
 
 .weekly-task-card-status-bar {
@@ -232,7 +232,7 @@
 }
 
 .weekly-view-retry-btn {
-  @apply px-4 py-2 bg-primary text-primary-foreground border-none rounded-md cursor-pointer text-sm transition-colors hover:bg-primary/90 active:scale-95;
+  @apply px-4 py-2 bg-primary text-primary-foreground border-none rounded-md cursor-pointer text-sm transition-colors hover:bg-primary/90;
 }
 
 /* Responsive design */

@@ -22,7 +22,7 @@
     </div>
 
     <!-- 错误状态 -->
-    <div v-else-if="error" class="kanban-error">
+    <div v-else-if="error" class="kanban-error" role="alert">
       <div class="kanban-error-content">
         <TriangleAlert class="kanban-error-icon h-icon-lg w-icon-lg" aria-hidden="true" />
         <h3 class="kanban-error-title">{{ t('common.error') }}</h3>

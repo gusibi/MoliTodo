@@ -1,9 +1,8 @@
 /* 看板卡片 */
 .kanban-card {
   @apply bg-background border border-border rounded-lg p-3 cursor-pointer;
-  @apply hover:shadow-md transition-all duration-200;
+  @apply hover:shadow-md transition;
   @apply w-full; /* 确保卡片宽度与列宽度保持同步 */
-  transform: translateZ(0); /* 启用硬件加速 */
   /* 确保卡片内容不会溢出 */
   min-width: 0;
   box-sizing: border-box;
@@ -11,7 +10,6 @@
 
 .kanban-card--dragging {
   @apply opacity-60 shadow-xl;
-  transform: rotate(3deg) scale(1.02) translateZ(0);
   transition: none;
   z-index: 1000;
 }
@@ -59,7 +57,7 @@
 }
 
 .kanban-card-actions {
-  @apply flex items-center gap-1 opacity-0 transition-opacity duration-200;
+  @apply flex items-center gap-1 opacity-0 transition-opacity;
   @apply flex-shrink-0; /* 防止按钮被挤压 */
 }
 
@@ -69,7 +67,7 @@
 
 .kanban-card-action-btn {
   @apply w-6 h-6 flex items-center justify-center rounded text-muted-foreground;
-  @apply hover:text-foreground hover:bg-muted transition-colors duration-200;
+  @apply hover:text-foreground hover:bg-muted transition-colors;
 }
 
 /* 卡片元信息 */
@@ -276,7 +274,7 @@
 /* 底部操作按钮 */
 .kanban-card-actions-bottom {
   @apply flex items-center justify-end gap-1 mt-3 pt-2 border-t border-border/50;
-  @apply opacity-0 transition-opacity duration-200;
+  @apply opacity-0 transition-opacity;
 }
 
 .kanban-card:hover .kanban-card-actions-bottom {
@@ -285,7 +283,7 @@
 
 .kanban-card-btn {
   @apply w-6 h-6 flex items-center justify-center rounded text-muted-foreground;
-  @apply hover:text-foreground hover:bg-muted transition-colors duration-200;
+  @apply hover:text-foreground hover:bg-muted transition-colors;
   @apply text-xs;
 }
 
@@ -320,7 +318,8 @@
   @apply fixed bg-background border border-border rounded-lg shadow-lg py-1;
   @apply min-w-[120px];
   z-index: 9999;
-  animation: contextMenuFadeIn 0.15s ease-out;
+  transform-origin: top left;
+  animation: ui-open var(--motion-enter) var(--motion-ease);
 }
 
 .context-menu-overlay {
@@ -331,7 +330,7 @@
 
 .context-menu-item {
   @apply flex items-center gap-2 px-3 py-2 text-sm text-foreground cursor-pointer;
-  @apply hover:bg-muted transition-colors duration-150;
+  @apply hover:bg-muted transition-colors;
 }
 
 .context-menu-item i {
@@ -344,15 +343,4 @@
 
 .context-menu-item-danger:hover {
   @apply text-destructive;
-}
-
-@keyframes contextMenuFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
 }

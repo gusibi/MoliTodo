@@ -367,6 +367,36 @@ class ListService {
   }
 
   /**
+   * 备份恢复：按原 ID 完整替换清单集合
+   * @param {Array<Object>} listsData 备份中的清单数据
+   * @returns {Promise<number>} 恢复的清单数量
+   */
+  async replaceLists(listsData) {
+    if (!Array.isArray(listsData)) return 0;
+    if (typeof this.listRepository.clear === 'function') {
+      await this.listRepository.clear();
+    } else {
+      const existing = await this.listRepository.findAll();
+      for (const list of existing) {
+        if (!list.isDefaultList()) await this.listRepository.delete(list.id);
+      }
+    }
+
+    let imported = 0;
+    for (const data of listsData) {
+      const list = List.fromJSON(data);
+      if (list.id === 0) {
+        list.isDefault = true;
+      }
+      await this.listRepository.save(list);
+      imported++;
+    }
+
+    await this.getAllLists();
+    return imported;
+  }
+
+  /**
    * 导入清单数据
    * @param {Object} data 导入的数据
    * @param {Object} options 导入选项

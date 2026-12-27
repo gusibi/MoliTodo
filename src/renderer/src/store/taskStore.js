@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { presentTaskUndo } from '@/composables/useTaskUndo'
 import ReportService from '../../../infrastructure/ai/reportService.js'
 import {
   isTaskToday,
@@ -76,14 +77,60 @@ export const useTaskStore = defineStore('task', () => {
         }
         if (result.success) {
           // 导入成功后重新加载数据
-          await loadTasks()
-          await loadLists()
+          await getAllTasks()
+          await getAllLists()
         }
         return result
       }
       throw new Error('electronAPI.data not available')
     } catch (error) {
       console.error('导入数据失败:', error)
+      return { success: false, error: error.message }
+    }
+  }
+
+  const previewImport = async () => {
+    try {
+      if (window.electronAPI && window.electronAPI.data) {
+        const result = await window.electronAPI.data.previewImport()
+        if (!result.success && result.canceled) {
+          return { success: false, canceled: true, error: '用户取消了导入操作' }
+        }
+        return result
+      }
+      throw new Error('electronAPI.data not available')
+    } catch (error) {
+      console.error('预览备份失败:', error)
+      return { success: false, error: error.message }
+    }
+  }
+
+  const applyImport = async (token) => {
+    try {
+      if (window.electronAPI && window.electronAPI.data) {
+        const result = await window.electronAPI.data.applyImport(token)
+        if (result.success) {
+          await getAllTasks()
+          await getAllLists()
+          await loadDeletedTasks()
+        }
+        return result
+      }
+      throw new Error('electronAPI.data not available')
+    } catch (error) {
+      console.error('恢复备份失败:', error)
+      return { success: false, error: error.message }
+    }
+  }
+
+  const cancelImportPreview = async (token) => {
+    try {
+      if (window.electronAPI && window.electronAPI.data) {
+        return await window.electronAPI.data.cancelImportPreview(token)
+      }
+      return { success: false }
+    } catch (error) {
+      console.error('取消备份预览失败:', error)
       return { success: false, error: error.message }
     }
   }
@@ -654,6 +701,7 @@ export const useTaskStore = defineStore('task', () => {
     try {
       const result = await window.electronAPI.tasks.delete(taskId)
       if (result.success) {
+        if (result.undo) presentTaskUndo(result.undo)
         await getAllTasks() // 重新获取任务列表
       }
       return result
@@ -667,13 +715,30 @@ export const useTaskStore = defineStore('task', () => {
   const deleteTasksBatch = async (taskIds) => {
     try {
       const result = await window.electronAPI.tasks.deleteBatch(taskIds)
-      if (result.success) {
+      const hasDeleted = result && result.results && result.results.some(item => item.success)
+      if (result && (result.success || hasDeleted)) {
+        if (result.undo) presentTaskUndo(result.undo)
         await getAllTasks() // 重新获取任务列表
       }
       return result
     } catch (error) {
       console.error('批量删除任务失败:', error)
       return { success: false, error: error.message }
+    }
+  }
+
+  // 撤回本次删除（主进程按令牌恢复对应任务并重新调度有效提醒）
+  const undoTaskDelete = async (token) => {
+    try {
+      const result = await window.electronAPI.tasks.undoDelete(token)
+      if (result && (result.restoredTaskIds?.length || result.alreadyRestoredTaskIds?.length)) {
+        await getAllTasks()
+        await loadDeletedTasks()
+      }
+      return result
+    } catch (error) {
+      console.error('撤回删除失败:', error)
+      return { success: false, code: 'failed', error: error.message, retryable: true }
     }
   }
 
@@ -2044,6 +2109,7 @@ export const useTaskStore = defineStore('task', () => {
     completeTask,
     deleteTask,
     deleteTasksBatch,
+    undoTaskDelete,
     deletedTasks,
     loadDeletedTasks,
     restoreTask,
@@ -2154,6 +2220,9 @@ export const useTaskStore = defineStore('task', () => {
     // 数据管理方法
     exportData,
     importData,
+    previewImport,
+    applyImport,
+    cancelImportPreview,
     clearAllData,
     getDatabaseStats
   }

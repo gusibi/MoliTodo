@@ -56,7 +56,7 @@
                   <span class="text-[11px] text-muted-foreground">{{ item.unit }}</span>
                 </p>
                 <div class="mt-2 h-0.5 overflow-hidden rounded-full bg-muted">
-                  <div class="h-full rounded-full transition-[width] duration-700" :class="item.barClass" :style="{ width: item.progress }" />
+                  <div class="h-full rounded-full tool-progress" :class="item.barClass" :style="{ transform: 'scaleX(' + item.progress + ')' }" />
                 </div>
               </div>
             </div>

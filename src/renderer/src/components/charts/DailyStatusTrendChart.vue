@@ -129,10 +129,23 @@ const updateDatasetColors = (datasets) => {
   })
 }
 
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function updateChartMotion() {
+  if (!chart.value) return
+  chart.value.stop()
+  chart.value.options = getChartOptions()
+  chart.value.update('none')
+}
+
 // 图表配置 - 避免响应式循环依赖
 const getChartOptions = () => {
   const fontFamily = getFontFamily()
   return {
+  animation: motionPreference.matches ? false : {
+    duration: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-panel')),
+    easing: 'easeOutCubic'
+  },
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
@@ -334,6 +347,7 @@ const applyThemeToChart = () => {
 
 // 生命周期
 onMounted(async () => {
+  motionPreference.addEventListener('change', updateChartMotion)
   await loadChartData()
   initChart()
 
@@ -347,6 +361,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  motionPreference.removeEventListener('change', updateChartMotion)
   if (themeObserver) {
     themeObserver.disconnect()
     themeObserver = null

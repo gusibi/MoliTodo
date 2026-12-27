@@ -7,8 +7,6 @@
   @apply h-full flex gap-4 overflow-auto;
   /* 确保容器能够正确处理列的宽度 */
   min-width: 0;
-  /* 平滑滚动 */
-  scroll-behavior: smooth;
   /* 优化滚动性能 */
   -webkit-overflow-scrolling: touch;
 }
@@ -79,16 +77,7 @@
 
 .kanban-column--drag-over {
   @apply bg-primary/5 border-primary border-dashed;
-  animation: pulse-glow 1s ease-in-out infinite alternate;
-}
-
-@keyframes pulse-glow {
-  from {
-    box-shadow: 0 0 5px rgba(var(--primary), 0.3);
-  }
-  to {
-    box-shadow: 0 0 15px rgba(var(--primary), 0.6);
-  }
+  transition: none;
 }
 
 /* 列头部 */
@@ -101,7 +90,7 @@
 }
 
 .kanban-column-icon {
-  @apply w-5 h-5 transition-colors duration-200;
+  @apply w-5 h-5 transition-colors;
 }
 
 .kanban-column-icon--todo {
@@ -127,33 +116,31 @@
 /* 列内容区域 */
 .kanban-column-content {
   @apply flex-1 overflow-y-auto space-y-3;
-  /* 平滑滚动 */
-  scroll-behavior: smooth;
   /* 优化滚动性能 */
   -webkit-overflow-scrolling: touch;
 }
 
 /* 卡片动画 */
 .kanban-card-enter-active {
-  transition: all 0.3s ease-out;
+  transition: opacity var(--motion-enter) var(--motion-ease), transform var(--motion-enter) var(--motion-ease);
 }
 
 .kanban-card-leave-active {
-  transition: all 0.3s ease-in;
+  transition: opacity var(--motion-fast) var(--motion-exit);
 }
 
 .kanban-card-enter-from {
   opacity: 0;
-  transform: translateY(-10px) scale(0.95);
+  transform: translateY(4px);
 }
 
 .kanban-card-leave-to {
   opacity: 0;
-  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
 }
 
 .kanban-card-move {
-  transition: transform 0.3s ease;
+  transition: transform var(--motion-panel) var(--motion-ease);
 }
 
 /* 加载状态 */
@@ -189,7 +176,7 @@
 
 .kanban-error-button {
   @apply px-4 py-2 bg-primary text-primary-foreground rounded-md;
-  @apply hover:bg-primary/90 transition-colors duration-200;
+  @apply hover:bg-primary/90 transition-colors;
 }
 
 /* 优化的滚动条样式 - 支持明暗主题 */
@@ -207,7 +194,7 @@
 .kanban-column-content::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.3);
   border-radius: 3px;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .kanban-column-content::-webkit-scrollbar-thumb:hover {
@@ -231,7 +218,7 @@
 .kanban-board-container::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.3);
   border-radius: 3px;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .kanban-board-container::-webkit-scrollbar-thumb:hover {
@@ -261,7 +248,7 @@
 /* 鼠标悬停时显示滚动条 */
 .kanban-column-content::-webkit-scrollbar-thumb {
   opacity: 0;
-  transition: opacity 0.3s ease, background 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
 }
 
 .kanban-column-content:hover::-webkit-scrollbar-thumb,
@@ -271,7 +258,7 @@
 
 .kanban-board-container::-webkit-scrollbar-thumb {
   opacity: 0;
-  transition: opacity 0.3s ease, background 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
 }
 
 .kanban-board-container:hover::-webkit-scrollbar-thumb,
@@ -336,19 +323,18 @@
 .kanban-add-task-button {
   @apply w-full p-3 border-2 border-dashed border-muted-foreground/30 rounded-lg;
   @apply text-muted-foreground hover:text-foreground hover:border-muted-foreground/60;
-  @apply transition-all duration-200 cursor-pointer;
+  @apply transition cursor-pointer;
   @apply flex items-center justify-center gap-2 text-sm;
-  transform: translateZ(0);
 }
 
 .kanban-add-task-button:hover {
   @apply bg-muted/50;
-  transform: translateY(-1px) translateZ(0);
+  transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .kanban-add-task-button:active {
-  transform: translateY(0) translateZ(0);
+  transform: translateY(0);
 }
 
 .kanban-add-task-form {
@@ -367,12 +353,12 @@
 
 .kanban-add-task-submit {
   @apply px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-sm;
-  @apply hover:bg-primary/90 transition-colors duration-200;
+  @apply hover:bg-primary/90 transition-colors;
   @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
 }
 
 .kanban-add-task-cancel {
   @apply px-3 py-1.5 bg-muted text-muted-foreground rounded-md text-sm;
-  @apply hover:bg-muted/80 transition-colors duration-200;
+  @apply hover:bg-muted/80 transition-colors;
   @apply focus:outline-none focus:ring-2 focus:ring-muted focus:ring-offset-2;
 }

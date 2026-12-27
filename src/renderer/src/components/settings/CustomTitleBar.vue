@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="flex items-center h-10  select-none  z-50 transition-all "
+    class="flex items-center h-10  select-none  z-50 transition "
     :class="{ 'pl-20': isMacOS }" 
     @dblclick="handleDoubleClick"
   >
@@ -20,7 +20,7 @@
     <!-- 右侧：窗口控制按钮（在 macOS 上隐藏，因为系统提供原生按钮） -->
     <div v-if="!isMacOS" class="flex items-center flex-shrink-0 no-drag">
       <button 
-        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer flex items-center justify-center transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
+        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer flex items-center justify-center transition focus:outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
         @click="minimizeWindow"
         title="最小化"
       >
@@ -31,7 +31,7 @@
       
       <button 
         v-if="showMaximize"
-        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer flex items-center justify-center transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
+        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer flex items-center justify-center transition focus:outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
         @click="maximizeWindow"
         :title="isMaximized ? '还原' : '最大化'"
       >
@@ -45,7 +45,7 @@
       </button>
       
       <button 
-        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-destructive-foreground hover:bg-destructive cursor-pointer flex items-center justify-center transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-inset"
+        class="w-12 h-8 border-0 bg-transparent text-muted-foreground hover:text-destructive-foreground hover:bg-destructive cursor-pointer flex items-center justify-center transition focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-inset"
         @click="closeWindow"
         title="关闭"
       >
@@ -181,7 +181,7 @@ onMounted(() => {
 
 /* 减少动画模式支持 */
 @media (prefers-reduced-motion: reduce) {
-  .transition-all {
+  .transition {
     transition: none;
   }
 }

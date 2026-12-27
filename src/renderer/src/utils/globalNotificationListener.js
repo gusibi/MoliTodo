@@ -21,7 +21,7 @@ export const setupGlobalNotificationListener = () => {
       // 获取当前的通知音效配置
       const config = await window.electronAPI.config.getAll()
       
-      if (config && config.notificationSound) {
+      if (config && config.showNotifications !== false && config.notificationSound) {
         await playNotificationSoundFromConfig(config.notificationSound)
       }
     } catch (error) {

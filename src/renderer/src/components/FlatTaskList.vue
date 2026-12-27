@@ -43,11 +43,9 @@
           <div v-if="!isInListView" class="flat-task-group-header" @click.stop="toggleGroupCollapse(group.id)">
             <div class="flat-task-group-title">
               <div class="flat-task-group-left">
-                <ChevronRight v-if="collapsedGroups.has(group.id)"
-                  class="flat-task-group-collapse-icon h-icon-sm w-icon-sm" :title="t('common.expand')"
-                  aria-hidden="true" />
-                <ChevronDown v-else class="flat-task-group-collapse-icon h-icon-sm w-icon-sm"
-                  :title="t('common.collapse')" aria-hidden="true" />
+                <ChevronRight class="flat-task-group-collapse-icon h-icon-sm w-icon-sm"
+                  :class="{ 'rotate-90': !collapsedGroups.has(group.id) }"
+                  :title="t(collapsedGroups.has(group.id) ? 'common.expand' : 'common.collapse')" aria-hidden="true" />
                 <div class="flat-task-group-info">
                   <ListIcon :name="group.icon" :color="group.color" class="h-icon-sm w-icon-sm" />
                   <span>{{ group.name }}</span>
@@ -239,7 +237,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { ChevronDown, ChevronRight, LoaderCircle, Square, SquareCheck, SquareMinus, Trash2, WandSparkles } from '@lucide/vue'
+import { ChevronRight, LoaderCircle, Square, SquareCheck, SquareMinus, Trash2, WandSparkles } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useTaskStore } from '@/store/taskStore'
 import FlatTaskItem from './FlatTaskItem.vue'
@@ -896,17 +894,21 @@ const {
 } = useDeleteConfirm({
   performDelete: async ({ group, ids }) => {
     const result = await taskStore.deleteTasksBatch([...ids])
-    if (result && result.success !== false) {
-      const deleted = new Set(ids)
-      const newSelectedIds = new Set(selectedTaskIds.value)
-      deleted.forEach(id => newSelectedIds.delete(id))
-      selectedTaskIds.value = newSelectedIds
+    if (result) {
+      const deleted = result.results
+        ? new Set(result.results.filter(item => item.success).map(item => item.taskId))
+        : (result.success !== false ? new Set(ids) : new Set())
+      if (deleted.size > 0) {
+        const newSelectedIds = new Set(selectedTaskIds.value)
+        deleted.forEach(id => newSelectedIds.delete(id))
+        selectedTaskIds.value = newSelectedIds
 
-      // 如果该分组没有选中任务了，退出多选模式
-      if (getGroupSelectedCount(group) === 0) {
-        const newMap = new Map(groupSelectModes.value)
-        newMap.set(group.id, 'none')
-        groupSelectModes.value = newMap
+        // 如果该分组没有选中任务了，退出多选模式
+        if (getGroupSelectedCount(group) === 0) {
+          const newMap = new Map(groupSelectModes.value)
+          newMap.set(group.id, 'none')
+          groupSelectModes.value = newMap
+        }
       }
     }
     return result

@@ -43,7 +43,7 @@
 
 /* 关闭按钮 */
 .floating-task-close {
-  @apply absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs cursor-pointer transition-all duration-200 hover:scale-110 shadow-md;
+  @apply absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs cursor-pointer transition hover:scale-110 shadow-md;
   z-index: 10;
   -webkit-app-region: no-drag;
 }
@@ -59,12 +59,12 @@
 }
 
 .task-checkbox label {
-  @apply block w-5 h-5 border-2 border-border rounded bg-background cursor-pointer transition-all duration-200 relative;
+  @apply block w-5 h-5 border-2 border-border rounded bg-background cursor-pointer transition relative;
 }
 
 .task-checkbox label::after {
   content: '';
-  @apply absolute top-0.5 left-1.5 w-1.5 h-2.5 border-success-foreground border-r-2 border-b-2 transform rotate-45 opacity-0 transition-opacity duration-200;
+  @apply absolute top-0.5 left-1.5 w-1.5 h-2.5 border-success-foreground border-r-2 border-b-2 transform rotate-45 opacity-0 transition-opacity;
 }
 
 .task-checkbox input[type="checkbox"]:checked+label {
@@ -150,12 +150,12 @@
 
 /* 任务操作按钮 */
 .task-actions {
-  @apply flex flex-col gap-2 opacity-100 transition-opacity duration-200 flex-shrink-0;
+  @apply flex flex-col gap-2 opacity-100 transition-opacity flex-shrink-0;
   -webkit-app-region: no-drag;
 }
 
 .task-btn-action {
-  @apply w-9 h-9 border-0 rounded-lg bg-background/80 text-foreground cursor-pointer flex items-center justify-center transition-all duration-200 text-xs hover:bg-accent hover:text-accent-foreground hover:scale-105 shadow-sm border border-border/50;
+  @apply w-9 h-9 border-0 rounded-lg bg-background/80 text-foreground cursor-pointer flex items-center justify-center transition text-xs hover:bg-accent hover:text-accent-foreground hover:scale-105 shadow-sm border border-border/50;
 }
 
 .task-btn-start:hover,

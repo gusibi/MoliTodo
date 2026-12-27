@@ -311,7 +311,7 @@
               </div>
             </dl>
             <div class="mt-3 h-1 overflow-hidden rounded-full bg-muted">
-              <div class="h-full rounded-full bg-primary transition-[width] duration-1000" :style="{ width: `${Math.round((1 - remaining / Math.max(1, active.plannedSeconds)) * 100)}%` }" />
+              <div class="h-full rounded-full bg-primary origin-left transition-transform duration-1000 ease-linear" :style="{ transform: `scaleX(${Math.max(0, 1 - remaining / Math.max(1, active.plannedSeconds))})` }" />
             </div>
           </section>
 

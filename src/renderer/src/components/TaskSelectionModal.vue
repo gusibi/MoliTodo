@@ -360,7 +360,7 @@ onMounted(() => {
 }
 
 .task-item {
-  @apply flex items-start gap-3 p-3 rounded-md hover:bg-muted/30 transition-colors duration-200;
+  @apply flex items-start gap-3 p-3 rounded-md hover:bg-muted/30 transition-colors;
   @apply border border-transparent;
 }
 

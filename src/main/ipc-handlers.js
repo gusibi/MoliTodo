@@ -3,9 +3,13 @@ const fs = require('fs').promises;
 const fsSync = require('fs');
 const path = require('path');
 const { DEFAULT_CONFIG } = require('./default-config');
+const { validateBackup } = require('./backup-schema');
+const BackupRestoreService = require('../application/backup-restore-service');
+const TaskUndoService = require('../application/task-undo-service');
+const { waitForRestore } = require('../application/restore-lock');
 
 class IpcHandlers {
-  constructor({ taskService, listService, notificationService, windowManager, taskStatusLogService, localApiServer, toolsRuntime = null, updateService = null }) {
+  constructor({ taskService, listService, notificationService, windowManager, taskStatusLogService, localApiServer, toolsRuntime = null, updateService = null, backupRestoreService = null, taskUndoService = null }) {
     this.taskService = taskService;
     this.listService = listService;
     this.notificationService = notificationService;
@@ -14,6 +18,8 @@ class IpcHandlers {
     this.localApiServer = localApiServer;
     this.toolsRuntime = toolsRuntime;
     this.updateService = updateService;
+    this.backupRestoreService = backupRestoreService;
+    this.taskUndoService = taskUndoService;
 
     // 服务内部生成重复实例后，通过该钩子注册提醒
     if (typeof this.taskService.setNotificationScheduler === 'function') {
@@ -144,6 +150,21 @@ class IpcHandlers {
     this.setupAppHandlers();
     this.setupLocalApiHandlers();
     this.setupToolsHandlers();
+  }
+
+  getTaskUndoService() {
+    if (!this.taskUndoService) {
+      this.taskUndoService = new TaskUndoService({
+        taskService: this.taskService,
+        notificationService: this.notificationService,
+        onReminder: (task) => {
+          if (typeof this.handleTaskReminder === 'function') {
+            this.handleTaskReminder(task);
+          }
+        }
+      });
+    }
+    return this.taskUndoService;
   }
 
   setupTaskHandlers() {
@@ -303,12 +324,16 @@ class IpcHandlers {
       return { success: true, task };
     });
 
-    // 删除任务（软删除：移入垃圾桶，可恢复）
+    // 删除任务（软删除：移入垃圾桶，可恢复，并返回本次操作的撤回令牌）
     ipcMain.handle('delete-task', async (event, taskId) => {
-      const success = await this.taskService.deleteTask(taskId);
-      this.notificationService.cancelTaskReminder(taskId);
-      this.broadcastTaskUpdates();
-      return { success };
+      try {
+        const result = await this.getTaskUndoService().deleteTask(taskId);
+        this.broadcastTaskUpdates();
+        return result;
+      } catch (error) {
+        console.error('删除任务失败:', error);
+        return { success: false, error: error.message };
+      }
     });
 
     // 垃圾桶：已删除任务列表
@@ -339,20 +364,34 @@ class IpcHandlers {
       return { success };
     });
 
-    // 批量删除任务
+    // 批量删除任务（仅成功软删除的正常任务进入本次撤回范围）
     ipcMain.handle('delete-tasks-batch', async (event, taskIds) => {
       try {
-        const results = [];
-        for (const taskId of taskIds) {
-          const success = await this.taskService.deleteTask(taskId);
-          this.notificationService.cancelTaskReminder(taskId);
-          results.push({ taskId, success });
-        }
+        const result = await this.getTaskUndoService().deleteTasksBatch(taskIds);
         this.broadcastTaskUpdates();
-        return { success: true, results, deletedCount: results.filter(r => r.success).length };
+        return result;
       } catch (error) {
         console.error('批量删除任务失败:', error);
         return { success: false, error: error.message };
+      }
+    });
+
+    // 撤回最近一次软删除（令牌一次性，重复点击与过期有明确结果）
+    ipcMain.handle('undo-task-delete', async (event, token) => {
+      try {
+        const result = await this.getTaskUndoService().undo(token);
+        if (result && result.restoredTaskIds && result.restoredTaskIds.length > 0) {
+          this.broadcastTaskUpdates();
+        }
+        return result;
+      } catch (error) {
+        console.error('撤回删除失败:', error);
+        return {
+          success: false,
+          code: 'failed',
+          error: error.message,
+          retryable: true
+        };
       }
     });
 
@@ -822,11 +861,13 @@ class IpcHandlers {
   }
 
   setupConfigHandlers() {
-    ipcMain.handle('get-config', () => {
+    ipcMain.handle('get-config', async () => {
+      await waitForRestore();
       return this.windowManager.getConfig();
     });
 
-    ipcMain.handle('update-config', (event, key, value) => {
+    ipcMain.handle('update-config', async (event, key, value) => {
+      await waitForRestore();
       const result = this.windowManager.updateConfig(key, value);
       if (this.localApiServer && key.startsWith('apiServer.')) {
         this.localApiServer.applyConfig(this.windowManager.getConfig()).catch((error) => {
@@ -839,6 +880,9 @@ class IpcHandlers {
           console.error('刷新托盘菜单失败:', error);
         });
       }
+      if (key === 'showNotifications') {
+        await this.onNotificationPreferenceChanged();
+      }
       return result;
     });
 
@@ -847,12 +891,14 @@ class IpcHandlers {
       return { success: true };
     });
 
-    ipcMain.handle('reset-config', () => {
+    ipcMain.handle('reset-config', async () => {
+      await waitForRestore();
       // 重置为默认配置（共享 DEFAULT_CONFIG；首次启动标记不重置）
       Object.entries(DEFAULT_CONFIG).forEach(([key, value]) => {
         if (key === 'isFirstLaunch' || key === 'userGuideCompleted') return;
         this.windowManager.updateConfig(key, value);
       });
+      await this.onNotificationPreferenceChanged();
 
       return { success: true };
     });
@@ -991,10 +1037,66 @@ class IpcHandlers {
     });
   }
 
+  getBackupRestoreService() {
+    if (this.backupRestoreService) {
+      // 懒创建的实例可能需要补全后续注入的依赖
+      this.backupRestoreService.updateDependencies({
+        db: this.taskService?.taskRepository?.db || null,
+        dbPath: this.taskService?.taskRepository?.dbPath || null,
+        taskService: this.taskService,
+        listService: this.listService || null,
+        notificationService: this.notificationService,
+        toolsRuntime: this.toolsRuntime || null,
+        windowManager: this.windowManager || null,
+        onReminder: (task) => {
+          if (typeof this.handleTaskReminder === 'function') this.handleTaskReminder(task);
+        },
+        broadcastTaskUpdates: () => {
+          if (typeof this.broadcastTaskUpdates === 'function') this.broadcastTaskUpdates();
+        },
+        broadcastListUpdates: () => {
+          if (this.listService && typeof this.broadcastListUpdates === 'function') this.broadcastListUpdates();
+        },
+        onConfigApplied: async (config) => {
+          if (this.localApiServer?.applyConfig) {
+            await this.localApiServer.applyConfig(config);
+          }
+        }
+      });
+      return this.backupRestoreService;
+    }
+
+    this.backupRestoreService = new BackupRestoreService({
+      db: this.taskService?.taskRepository?.db || null,
+      dbPath: this.taskService?.taskRepository?.dbPath || null,
+      taskService: this.taskService,
+      listService: this.listService || null,
+      notificationService: this.notificationService,
+      toolsRuntime: this.toolsRuntime || null,
+      windowManager: this.windowManager || null,
+      onReminder: (task) => {
+        if (typeof this.handleTaskReminder === 'function') this.handleTaskReminder(task);
+      },
+      broadcastTaskUpdates: () => {
+        if (typeof this.broadcastTaskUpdates === 'function') this.broadcastTaskUpdates();
+      },
+      broadcastListUpdates: () => {
+        if (this.listService && typeof this.broadcastListUpdates === 'function') this.broadcastListUpdates();
+      },
+      onConfigApplied: async (config) => {
+        if (this.localApiServer?.applyConfig) {
+          await this.localApiServer.applyConfig(config);
+        }
+      }
+    });
+    return this.backupRestoreService;
+  }
+
   setupDataHandlers() {
     // 导出数据
     ipcMain.handle('export-data', async () => {
       try {
+        await waitForRestore();
         const result = await dialog.showSaveDialog({
           title: '导出数据',
           defaultPath: `MoliTodo-backup-${new Date().toISOString().split('T')[0]}.json`,
@@ -1026,9 +1128,60 @@ class IpcHandlers {
       }
     });
 
+    // 备份恢复第一步：选择并校验文件，返回只读预览，不修改任何数据
+    ipcMain.handle('preview-import-data', async () => {
+      try {
+        const result = await dialog.showOpenDialog({
+          title: '导入数据',
+          filters: [
+            { name: 'JSON Files', extensions: ['json'] }
+          ],
+          properties: ['openFile']
+        });
+
+        if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+          return { success: false, canceled: true };
+        }
+
+        const service = this.getBackupRestoreService();
+        const preview = await service.previewFile(result.filePaths[0]);
+        return { success: true, ...preview, preview };
+      } catch (error) {
+        console.error('预览备份失败:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 备份恢复第四步：应用已预览的备份，主进程持有快照与令牌
+    ipcMain.handle('apply-import-data', async (event, token) => {
+      try {
+        const service = this.getBackupRestoreService();
+        const result = await service.apply(token);
+        if (result.success) {
+          await this.onNotificationPreferenceChanged();
+        }
+        return result;
+      } catch (error) {
+        console.error('恢复备份失败:', error);
+        return { success: false, code: 'apply_failed', error: error.message };
+      }
+    });
+
+    // 取消恢复预览，丢弃主进程持有的待恢复快照
+    ipcMain.handle('cancel-import-preview', async (event, token) => {
+      try {
+        const service = this.getBackupRestoreService();
+        return service.cancelPreview(token);
+      } catch (error) {
+        console.error('取消恢复预览失败:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
     // 导入数据
     ipcMain.handle('import-data', async () => {
       try {
+        await waitForRestore();
         const result = await dialog.showOpenDialog({
           title: '导入数据',
           filters: [
@@ -1042,9 +1195,7 @@ class IpcHandlers {
           const fileContent = await fs.readFile(filePath, 'utf8');
           const importData = JSON.parse(fileContent);
 
-          if (!importData.tasks || !Array.isArray(importData.tasks)) {
-            throw new Error('无效的数据格式');
-          }
+          validateBackup(importData);
 
           // 清除现有数据
           await this.taskService.clearAllTasks();
@@ -1104,6 +1255,7 @@ class IpcHandlers {
     // 清除所有数据
     ipcMain.handle('clear-all-data', async () => {
       try {
+        await waitForRestore();
         await this.taskService.clearAllTasks();
         this.notificationService.clearAllSchedules();
         if (this.toolsRuntime) {
@@ -1285,8 +1437,42 @@ class IpcHandlers {
     });
   }
 
+  isNotificationsEnabled() {
+    const store = this.windowManager?.configStore;
+    if (store && typeof store.get === 'function') {
+      try {
+        return store.get('showNotifications', true) !== false;
+      } catch (error) {
+        return true;
+      }
+    }
+    try {
+      const config = this.windowManager?.getConfig?.();
+      if (config && Object.prototype.hasOwnProperty.call(config, 'showNotifications')) {
+        return config.showNotifications !== false;
+      }
+    } catch (error) {
+      // 配置不可读时保持既有默认行为
+    }
+    return true;
+  }
+
+  async onNotificationPreferenceChanged() {
+    if (this.toolsRuntime?.handleNotificationToggle) {
+      try {
+        await this.toolsRuntime.handleNotificationToggle(this.isNotificationsEnabled());
+      } catch (error) {
+        console.error('同步通知开关状态失败:', error);
+      }
+    }
+  }
+
   // 处理任务提醒
   handleTaskReminder(task) {
+    if (!this.isNotificationsEnabled()) {
+      console.log('通知已关闭，跳过任务提醒投递:', task?.id);
+      return;
+    }
     console.log('IPC处理任务提醒:', task);
 
     // 发送通知音效播放请求到所有窗口

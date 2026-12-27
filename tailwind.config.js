@@ -7,6 +7,8 @@ module.exports = {
   darkMode: 'class', // 使用 class 策略进行暗色模式切换
   theme: {
     extend: {
+      transitionDuration: { DEFAULT: 'var(--motion-fast)' },
+      transitionTimingFunction: { DEFAULT: 'var(--motion-ease)' },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

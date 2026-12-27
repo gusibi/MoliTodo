@@ -15,11 +15,11 @@
           <ListIcon v-if="currentList" :name="currentList.icon" :color="currentList.color"
             :size="20" class="task-manager-category-icon" />
           <CategoryIcon v-else :name="currentCategory" :size="20" class="task-manager-category-icon" />
-          <h1 class="task-manager-category-name">{{ getCurrentTitle() }}</h1>
-          <span v-if="isTodayBranch && todayPendingCount !== null" class="task-manager-category-count">
+          <h1 class="task-manager-category-name" :key="getCurrentTitle()">{{ getCurrentTitle() }}</h1>
+          <span v-if="isTodayBranch && todayPendingCount !== null" class="task-manager-category-count" :key="todayPendingCount">
             {{ $t('today.pendingCount', { count: todayPendingCount }) }}
           </span>
-          <span v-else class="task-manager-category-count">{{ $t('tasks.totalTasks', { count: getCurrentCount() }) }}</span>
+          <span v-else class="task-manager-category-count" :key="getCurrentCount()">{{ $t('tasks.totalTasks', { count: getCurrentCount() }) }}</span>
         </div>
 
         <!-- 右侧按钮组 -->
@@ -102,7 +102,7 @@
         </div>
 
         <!-- 视图切换过渡动画 -->
-        <Transition v-else name="view-fade" mode="out-in" appear>
+        <template v-else>
           <!-- 列表视图 -->
           <div v-if="viewMode === 'list'" key="list" class="task-list-container" :class="{ 'with-edit-panel': showEditPanel }">
             <FlatTaskList :tasks="displayTasks" :loading="loading" :search-query="searchQuery"
@@ -150,7 +150,7 @@
               </div>
             </Transition>
           </div>
-        </Transition>
+        </template>
 
         <!-- 列表视图的右侧编辑面板 - 独立于视图切换动画 -->
         <Transition name="edit-panel-slide" appear>
@@ -191,6 +191,9 @@
       @update:open="(value) => { if (!value) deleteDialogOpen = false }" @confirm="confirmDelete"
       @cancel="cancelDelete" />
 
+    <!-- 删除撤回反馈（非模态，不抢占焦点） -->
+    <TaskUndoFeedback />
+
   </div>
 </template>
 
@@ -212,6 +215,7 @@ import CategoryIcon from './ui/CategoryIcon.vue'
 import ListIcon from './ui/ListIcon.vue'
 import IconButton from './ui/button/IconButton.vue'
 import AlertDialog from './ui/alert-dialog/AlertDialog.vue'
+import TaskUndoFeedback from './TaskUndoFeedback.vue'
 import { useDeleteConfirm } from '@/composables/useDeleteConfirm.js'
 
 

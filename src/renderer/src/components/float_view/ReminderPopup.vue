@@ -191,7 +191,7 @@ onUnmounted(() => {
     0 18px 40px -24px rgba(0, 0, 0, 0.55),
     0 2px 10px -2px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 hsl(var(--card) / 0.7);
-  animation: reminder-popup-in 180ms ease-out;
+  animation: reminder-popup-in var(--motion-enter) var(--motion-ease);
 }
 
 @keyframes reminder-popup-in {

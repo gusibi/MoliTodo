@@ -31,7 +31,7 @@
   font-size: 1rem;
   color: hsl(var(--foreground));
   background: hsl(var(--background));
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
   box-sizing: border-box;
 }
 
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
   position: relative;
   border: 2px solid transparent;
 }
@@ -145,7 +145,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
   background: hsl(var(--background));
 }
 
@@ -161,7 +161,7 @@
 
 .list-create-icon-option i {
   font-size: 1.125rem;
-  transition: color 0.2s ease;
+  transition: color var(--transition-fast);
 }
 
 /* 预览区域 */

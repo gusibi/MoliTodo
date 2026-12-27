@@ -123,7 +123,23 @@ const ITEM_BOUNDS = 4.5
 const GROVE_ANCHOR = { x: -3.9, z: -3.9 }
 let intro = null
 let plantGrow = null
-let reducedMotion = false
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+let reducedMotion = motionPreference.matches
+
+function updateMotion() {
+  reducedMotion = motionPreference.matches
+  if (controls) controls.enableDamping = !reducedMotion
+  if (!reducedMotion) return
+  if (intro) {
+    camera.position.copy(intro.to)
+    intro = null
+    controls.enabled = true
+  }
+  if (plantGrow && plantGroup) {
+    plantGroup.scale.setScalar(plantGrow.target)
+    plantGrow = null
+  }
+}
 
 const PLANT_POSITION = new THREE.Vector3(0, GROUND_Y, -0.9)
 const MATURED_POSITION = new THREE.Vector3(3.9, GROUND_Y, -3.9)
@@ -247,6 +263,7 @@ function clearGroup(group) {
 }
 
 function startMarkerDrag(marker, event) {
+  interruptCameraMove()
   const root = itemRoots.find((item) => item.userData.inventoryId === marker.inventoryId)
   if (!root) return
   dragging.value = true
@@ -504,7 +521,7 @@ function syncPlant() {
     plantGrow = null
   } else {
     plantGroup.scale.setScalar(0.08)
-    plantGrow = { start: performance.now(), duration: 620, target: scale }
+    plantGrow = { start: performance.now(), duration: 320, target: scale }
   }
   scene.add(plantGroup)
   updateProgressRing()
@@ -848,7 +865,15 @@ function findItemRoot(object) {
   return current || null
 }
 
+// 直接操作优先，接管当前镜头位置，避免回正动画覆盖拖动。
+function interruptCameraMove() {
+  if (!intro) return
+  intro = null
+  controls.enabled = true
+}
+
 function onPointerDown(event) {
+  interruptCameraMove()
   if (!props.layoutMode || event.button !== 0) return
   setPointer(event)
   raycaster.setFromCamera(pointer, camera)
@@ -959,14 +984,13 @@ function initScene() {
 
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(34, element.clientWidth / Math.max(1, element.clientHeight), 0.1, 80)
-  reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   camera.position.set(9.2, 9.6, 12)
   camera.lookAt(0, 0.8, 0.4)
   if (!reducedMotion) {
     camera.position.set(10.6, 11.4, 14.2)
     intro = {
       start: performance.now(),
-      duration: 1100,
+      duration: 360,
       from: camera.position.clone(),
       to: new THREE.Vector3(9.2, 9.6, 12)
     }
@@ -974,7 +998,7 @@ function initScene() {
 
   controls = new OrbitControls(camera, renderer.domElement)
   controls.target.set(0, 0.7, 0.35)
-  controls.enableDamping = true
+  controls.enableDamping = !reducedMotion
   controls.dampingFactor = 0.07
   controls.enablePan = false
   controls.minDistance = 12
@@ -1057,7 +1081,7 @@ function animate(time) {
     plantGroup.scale.setScalar(scale)
     if (progress >= 1) plantGrow = null
   }
-  if (maturedGroup) {
+  if (maturedGroup && !reducedMotion) {
     maturedGroup.rotation.z = Math.sin(elapsed * 0.45 + 1.2) * 0.012
   }
   if (!reducedMotion) {
@@ -1079,7 +1103,7 @@ function resetView() {
   controls.dispose?.()
   controls = new OrbitControls(camera, renderer.domElement)
   controls.target.set(0, 0.7, 0.35)
-  controls.enableDamping = true
+  controls.enableDamping = !reducedMotion
   controls.dampingFactor = 0.07
   controls.enablePan = false
   controls.minDistance = 12
@@ -1097,7 +1121,7 @@ function resetView() {
   controls.enabled = false
   intro = {
     start: performance.now(),
-    duration: 700,
+    duration: 280,
     from: camera.position.clone(),
     to: new THREE.Vector3(9.2, 9.6, 12)
   }
@@ -1114,10 +1138,12 @@ function onResize() {
 }
 
 onMounted(() => {
+  motionPreference.addEventListener('change', updateMotion)
   initScene()
 })
 
 onBeforeUnmount(() => {
+  motionPreference.removeEventListener('change', updateMotion)
   if (frame) cancelAnimationFrame(frame)
   resizeObserver?.disconnect()
   if (renderer?.domElement) {

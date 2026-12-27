@@ -236,7 +236,7 @@
                   <p v-if="plantedAtLabel" class="text-[10px] text-muted-foreground">{{ $t('tools.plantedAt', { date: plantedAtLabel }) }}</p>
                 </div>
                 <div class="mt-2 h-1 overflow-hidden rounded-full bg-muted">
-                  <div class="h-full rounded-full bg-primary transition-all duration-700" :style="{ width: progressWidth }" />
+                  <div class="h-full rounded-full bg-primary tool-progress" :style="{ transform: 'scaleX(' + progressWidth + ')' }" />
                 </div>
                 <p class="mt-1.5 text-[10px] text-muted-foreground">{{ nextStageHint }}</p>
               </template>
@@ -325,7 +325,7 @@
               ? 'border-border/50 bg-background/45 hover:border-primary/25'
               : 'border-border/40 bg-background/20'"
           >
-            <div class="h-12 w-12 transition-transform duration-300 group-hover:-translate-y-0.5" :class="{ 'opacity-35 grayscale': !entry.owned && !entry.unlocked }">
+            <div class="h-12 w-12 transition-transform group-hover:-translate-y-0.5" :class="{ 'opacity-35 grayscale': !entry.owned && !entry.unlocked }">
               <ItemArt :variant="entry.variant" />
             </div>
             <p class="line-clamp-1 text-[11px] text-foreground">{{ itemName(entry) }}</p>

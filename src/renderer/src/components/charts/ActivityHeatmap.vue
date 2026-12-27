@@ -319,7 +319,7 @@ const hideTooltip = () => {
 }
 
 .activity-day-square {
-  @apply w-3 h-3 rounded-sm cursor-pointer transition-all duration-200;
+  @apply w-3 h-3 rounded-sm cursor-pointer transition;
   @apply hover:ring-1 hover:ring-ring hover:ring-offset-1;
 }
 

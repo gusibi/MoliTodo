@@ -456,7 +456,30 @@ class LocalApiServer {
     });
   }
 
+  isNotificationsEnabled() {
+    const store = this.windowManager?.configStore;
+    if (store && typeof store.get === 'function') {
+      try {
+        return store.get('showNotifications', true) !== false;
+      } catch (error) {
+        return true;
+      }
+    }
+    try {
+      const config = this.windowManager?.getConfig?.();
+      if (config && Object.prototype.hasOwnProperty.call(config, 'showNotifications')) {
+        return config.showNotifications !== false;
+      }
+    } catch (error) {
+      // 配置不可读时保持既有默认行为
+    }
+    return true;
+  }
+
   handleTaskReminder(task) {
+    if (!this.isNotificationsEnabled()) {
+      return;
+    }
     const windows = [
       this.windowManager.floatingWindow,
       this.windowManager.taskManagerWindow,

@@ -84,32 +84,8 @@
   background: hsl(var(--border) / 0.55);
 }
 
-/* 进入动效：轻微上浮，不改变布局 */
-@keyframes tool-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .tool-reveal {
-  animation: tool-rise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.tool-reveal:nth-child(2) {
-  animation-delay: 0.05s;
-}
-
-.tool-reveal:nth-child(3) {
-  animation-delay: 0.1s;
-}
-
-.tool-reveal:nth-child(4) {
-  animation-delay: 0.14s;
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 /* 柱状图：从基线生长 */
@@ -124,7 +100,7 @@
 
 .tool-bar-seg {
   transform-origin: bottom;
-  animation: tool-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tool-grow var(--motion-panel) var(--motion-ease) both;
 }
 
 .tool-bar-seg:nth-child(2) {
@@ -208,13 +184,13 @@
 /* 轻量提示条：从顶部淡入，不推动布局 */
 .tool-toast-enter-active,
 .tool-toast-leave-active {
-  transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-enter) var(--motion-ease);
 }
 
 .tool-toast-enter-from,
 .tool-toast-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.98);
+  transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -233,4 +209,9 @@
   .focus-halo-live {
     animation: none;
   }
+}
+
+.tool-progress {
+  transform-origin: left;
+  transition: transform var(--motion-panel) var(--motion-ease);
 }

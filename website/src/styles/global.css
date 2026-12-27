@@ -18,41 +18,53 @@
   src: url('https://fonts.gstatic.com/s/notosanssc/v37/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYw.woff2') format('woff2');
 }
 
-/* Animations */
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* 与桌面端保持相同的操作反馈和内容切换节奏。 */
+:root {
+  --motion-fast: 110ms;
+  --motion-enter: 160ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
 }
 
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes reveal {
+  from { opacity: 0; translate: 0 4px; }
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+.animate-slide-up,
+.view-panel,
+#mobile-menu,
+#lang-mobile-menu,
+#lang-desktop-menu {
+  animation: reveal var(--motion-enter) var(--motion-ease);
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.5); opacity: 0; }
+.transition, .transition-colors, .transition-transform, .transition-all {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
 }
 
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
+.transition-all {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
 }
 
-.animate-slide-up {
-  animation: slide-up 0.8s ease-out forwards;
+[id^="lang-"][aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+#mobile-menu-toggle path {
+  transform-origin: center;
+  transition: transform var(--motion-enter) var(--motion-ease), opacity var(--motion-fast);
 }
 
-.animate-pulse-ring {
-  animation: pulse-ring 2s ease-out infinite;
+#mobile-menu-toggle[aria-expanded="true"] path:first-child { transform: rotate(45deg) translateY(6px); }
+#mobile-menu-toggle[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+#mobile-menu-toggle[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Dark mode */

@@ -39,7 +39,7 @@
 @layer components {
   /* Common Button Styles */
   .btn {
-    @apply px-4 py-2 border-0 rounded cursor-pointer text-sm font-medium transition-all duration-200 inline-flex items-center justify-center no-underline outline-none;
+    @apply px-4 py-2 border-0 rounded cursor-pointer text-sm font-medium transition inline-flex items-center justify-center no-underline outline-none;
   }
 
   .btn:focus {
@@ -72,7 +72,7 @@
 
   /* Common Input Styles */
   .form-input {
-    @apply w-full px-4 py-2 border border-border rounded-md text-base bg-background text-foreground outline-none transition-colors duration-200 font-sans;
+    @apply w-full px-4 py-2 border border-border rounded-md text-base bg-background text-foreground outline-none transition-colors font-sans;
   }
 
   .form-input:focus {
@@ -85,7 +85,7 @@
 
   /* Common Modal Styles */
   .modal-overlay {
-    @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50 opacity-0 invisible transition-all duration-200;
+    @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50 opacity-0 invisible transition;
   }
 
   .modal-overlay.show {
@@ -93,7 +93,7 @@
   }
 
   .modal-content {
-    @apply bg-background rounded-xl max-w-[90vw] max-h-[90vh] shadow-lg overflow-hidden transform scale-90 transition-transform duration-200;
+    @apply bg-background rounded-xl max-w-[90vw] max-h-[90vh] shadow-lg overflow-hidden transform scale-90 transition-transform;
   }
 
   .modal-overlay.show .modal-content {
@@ -144,12 +144,22 @@
 .gap-md { gap: 1rem; }
 .gap-lg { gap: 1.5rem; }
 
+/* 操作反馈、内容替换、空间移动。退出比进入更短。 */
+:root {
+  --motion-fast: 110ms;
+  --motion-enter: 160ms;
+  --motion-panel: 210ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+  --motion-exit: cubic-bezier(.4, 0, .8, .6);
+  --transition-fast: var(--motion-fast) var(--motion-ease);
+}
+
 /* Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 

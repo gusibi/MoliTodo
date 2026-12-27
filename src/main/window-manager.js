@@ -716,7 +716,16 @@ class WindowManager {
     });
   }
 
+  areNotificationsEnabled() {
+    try {
+      return this.configStore?.get?.('showNotifications', true) !== false;
+    } catch (error) {
+      return true;
+    }
+  }
+
   playNotificationSound() {
+    if (!this.areNotificationsEnabled()) return;
     const windows = [
       this.floatingWindow,
       this.taskManagerWindow,
@@ -735,6 +744,7 @@ class WindowManager {
    * 专注小组件可见时优先抖动它；否则用悬浮图标兜底。
    */
   notifyFocusCompleted(state = null) {
+    if (!this.areNotificationsEnabled()) return;
     const payload = {
       completedAt: new Date().toISOString(),
       phase: state?.active?.phase || 'break'
@@ -976,6 +986,30 @@ class WindowManager {
 
   getConfig() {
     return this.configStore.store;
+  }
+
+  getConfigPath() {
+    return this.configStore?.path || null;
+  }
+
+  applyConfigSnapshot(snapshot, { silent = false } = {}) {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    this.configStore.store = snapshot;
+    if (!silent) {
+      this.notifyConfigSnapshotApplied();
+    }
+  }
+
+  notifyConfigSnapshotApplied() {
+    const background = this.configStore.get('background');
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (window && !window.isDestroyed()) {
+        window.webContents.send('background-updated', background);
+        window.webContents.send('config-reloaded', this.getConfig());
+      }
+    }
+    this.applyFloatingIconConfig();
+    this.applyFocusWidgetConfig();
   }
 
   updateConfig(key, value) {

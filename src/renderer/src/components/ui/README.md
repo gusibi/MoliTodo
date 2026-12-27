@@ -136,8 +136,11 @@ palette 等外观 token，不通过页面选择器重设组件外观。
 
 ## 动效
 
-`components/ui` 的浮层动效定义在 `assets/styles/components/ui.css`。全局 `prefers-reduced-motion`
-规则会将其降级，无需逐组件处理。
+`assets/styles/base.css` 定义共享节奏。悬停、按下回弹和退出用 `--motion-fast`（110ms），
+内容进入用 `--motion-enter`（160ms），面板和进度更新用 `--motion-panel`（210ms）。
+Tailwind 的默认过渡使用快速节奏和 `--motion-ease`。退出用 `--motion-exit`。
+浮层在 `assets/styles/components/ui.css` 中保留定位变换。避免逐行入场和逐帧调整布局尺寸。
+系统减少动态效果时全局关闭 CSS 动画和过渡，脚本驱动的动效需单独响应偏好变化。
 
 ## 共享业务组件：新建任务入口
 

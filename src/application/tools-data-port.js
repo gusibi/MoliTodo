@@ -1,4 +1,5 @@
 const { withTransaction } = require('../infrastructure/persistence/with-transaction');
+const { waitForRestore } = require('./restore-lock');
 
 /**
  * 工具域数据导出/导入/清空。
@@ -54,6 +55,7 @@ class ToolsDataPort {
   }
 
   async exportToolsData() {
+    await waitForRestore();
     const tables = {};
     for (const table of TOOL_TABLES) {
       tables[table] = await this.db.all(`SELECT * FROM ${table}`);
@@ -67,17 +69,24 @@ class ToolsDataPort {
   }
 
   async clearToolsData() {
+    await waitForRestore();
     await withTransaction(this.db, async () => {
       for (const table of DELETE_ORDER) {
         await this.db.run(`DELETE FROM ${table}`);
       }
+      await this.gardenUseCases.initializeGarden(this.clock.now(), { manageTransaction: false });
     });
-    await this.gardenUseCases.initializeGarden(this.clock.now());
   }
 
-  async importToolsData(snapshot) {
+  /**
+   * @param {object|null} snapshot 备份中的工具域快照
+   * @param {{ manageTransaction?: boolean }} [options]
+   *   manageTransaction=false 时调用方已开启外层事务，不再嵌套开启。
+   */
+  async importToolsData(snapshot, { manageTransaction = true } = {}) {
+    await waitForRestore();
     const tables = snapshot && snapshot.tables ? snapshot.tables : {};
-    await withTransaction(this.db, async () => {
+    const writeTables = async () => {
       for (const table of DELETE_ORDER) {
         await this.db.run(`DELETE FROM ${table}`);
       }
@@ -88,10 +97,16 @@ class ToolsDataPort {
           await this.insertRow(table, row);
         }
       }
-    });
 
-    // 旧备份没有工具域数据时，按新用户初始化，避免空壳状态。
-    await this.gardenUseCases.initializeGarden(this.clock.now());
+      // 旧备份没有工具域数据时，按新用户初始化，避免空壳状态。
+      await this.gardenUseCases.initializeGarden(this.clock.now(), { manageTransaction: false });
+    };
+
+    if (manageTransaction) {
+      await withTransaction(this.db, writeTables);
+    } else {
+      await writeTables();
+    }
     return this.exportToolsData();
   }
 

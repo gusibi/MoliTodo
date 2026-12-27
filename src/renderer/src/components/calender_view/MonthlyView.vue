@@ -417,7 +417,7 @@ onUnmounted(() => {
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--background);
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .monthly-todo-list :deep(.flat-task-item:hover) {

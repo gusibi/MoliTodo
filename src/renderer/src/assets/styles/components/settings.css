@@ -2,7 +2,7 @@
 
 /* Navigation Styles */
 .setting-nav-item {
-  @apply flex items-center gap-2 px-3 py-2 rounded-md cursor-pointer transition-colors duration-200;
+  @apply flex items-center gap-2 px-3 py-2 rounded-md cursor-pointer transition-colors;
   @apply hover:bg-muted;
 }
 
@@ -21,12 +21,12 @@
 
 .setting-select {
   @apply px-3 py-2 border border-border rounded-md bg-background text-foreground text-sm min-w-[140px];
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .setting-btn-small {
   @apply px-3 py-1.5 text-xs rounded border border-border bg-secondary text-secondary-foreground cursor-pointer;
-  @apply transition-all duration-200 hover:bg-secondary/80 hover:border-border/80 active:translate-y-px;
+  @apply transition hover:bg-secondary/80 hover:border-border/80;
 }
 
 /* Dark mode adaptations are handled by Tailwind's dark mode classes automatically */
@@ -47,7 +47,7 @@
 .setting-main-container::-webkit-scrollbar-thumb,
 .setting-content-area::-webkit-scrollbar-thumb,
 .setting-content-inner::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/15 rounded-sm transition-colors duration-200;
+  @apply bg-muted-foreground/15 rounded-sm transition-colors;
 }
 
 .setting-main-container::-webkit-scrollbar-thumb:hover,
@@ -67,7 +67,7 @@
 
 .custom-reminder-item {
   @apply flex items-center gap-3 p-4 border border-border rounded-lg bg-card;
-  @apply transition-all duration-200 hover:shadow-md;
+  @apply transition hover:shadow-md;
 }
 
 .custom-reminder-info {
@@ -76,7 +76,7 @@
 
 .custom-reminder-label-input {
   @apply px-3 py-2 border border-border rounded-md bg-background text-foreground text-sm font-medium;
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
   @apply placeholder:text-muted-foreground;
 }
 
@@ -88,13 +88,13 @@
 .custom-reminder-unit-select,
 .custom-reminder-day-select {
   @apply px-2.5 py-1.5 border border-border rounded bg-background text-foreground text-xs min-w-[80px];
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .custom-reminder-value-input,
 .custom-reminder-time-input {
   @apply px-2.5 py-1.5 border border-border rounded bg-background text-foreground text-xs w-20;
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .custom-reminder-unit-label {
@@ -107,12 +107,12 @@
 
 .custom-reminder-delete-btn {
   @apply p-2 border-0 rounded bg-destructive text-destructive-foreground cursor-pointer;
-  @apply transition-all duration-200 hover:bg-destructive/90 active:scale-95;
+  @apply transition hover:bg-destructive/90;
 }
 
 .add-reminder-btn {
   @apply inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md;
-  @apply transition-all duration-200 hover:bg-primary/90 active:scale-95 mt-3;
+  @apply transition hover:bg-primary/90 mt-3;
 }
 
 .add-reminder-btn i {
@@ -138,7 +138,7 @@
 
 .logo-option {
   @apply relative flex flex-col items-center gap-2 p-4 border-2 border-border rounded-xl bg-background cursor-pointer;
-  @apply transition-all duration-200 hover:border-primary hover:bg-muted hover:-translate-y-0.5 hover:shadow-lg;
+  @apply transition hover:border-primary hover:bg-muted hover:-translate-y-0.5 hover:shadow-lg;
 }
 
 .logo-option-active {
@@ -164,7 +164,7 @@
 /* Language Selector Styles */
 .language-select {
   @apply px-3 py-2 border border-border rounded-md bg-background text-foreground text-sm min-w-[200px];
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .setting-api-port-group {

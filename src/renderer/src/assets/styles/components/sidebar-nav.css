@@ -22,7 +22,7 @@
 .nav-item {
   @apply flex items-center w-full px-3 py-2 text-sm font-medium rounded-lg cursor-pointer text-left;
   @apply text-sidebar-foreground hover:bg-sidebar-accent;
-  @apply transition-colors duration-150;
+  @apply transition-colors;
   @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background;
 }
 
@@ -37,9 +37,7 @@
 
 /* 拖拽目标样式 */
 .nav-item.drag-over {
-  @apply bg-primary/20 border-2 border-primary border-dashed;
-  @apply shadow-md;
-  transform: scale(1.02);
+  @apply bg-primary/20 outline-dashed outline-2 outline-primary -outline-offset-2 transition-none;
 }
 
 /* 激活状态的导航项 */

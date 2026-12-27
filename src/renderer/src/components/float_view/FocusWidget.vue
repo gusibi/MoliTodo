@@ -19,7 +19,7 @@
           </span>
           <span class="text-[9px] tracking-[0.08em] text-muted-foreground/70">{{ $t('focusWidget.label') }}</span>
         </div>
-        <div class="no-drag flex items-center gap-0.5 opacity-45 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+        <div class="no-drag flex items-center gap-0.5 opacity-45 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <IconButton size="icon-sm" :label="$t('focusWidget.openFocus')" @click="openFocus">
             <ArrowUpRight class="h-3.5 w-3.5" />
           </IconButton>
@@ -29,7 +29,7 @@
         </div>
       </header>
 
-      <Transition name="widget-swap" mode="out-in">
+      <Transition name="widget-swap">
         <div v-if="notice" key="notice" class="relative z-10 mt-1 flex min-h-0 flex-1 flex-col items-center justify-center text-center">
           <span class="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success ring-1 ring-inset ring-success/20">
             <Check class="h-4 w-4" :stroke-width="2.5" aria-hidden="true" />
@@ -164,7 +164,7 @@
                 size="icon"
                 :label="$t('focusWidget.start', { minutes: selectedMinutes })"
                 :loading="starting"
-                class="h-[50px] w-[50px] rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:scale-[1.03] hover:bg-primary/90 active:scale-95"
+                class="h-[50px] w-[50px] rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:scale-[1.03] hover:bg-primary/90"
                 @click="start"
               >
                 <Play class="ml-0.5 h-[18px] w-[18px]" />
@@ -433,9 +433,8 @@ onUnmounted(() => {
   -webkit-app-region: no-drag;
 }
 
-.widget-swap-enter-active,
-.widget-swap-leave-active {
-  transition: opacity 160ms ease, transform 160ms ease;
+.widget-swap-enter-active {
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 @keyframes focus-widget-shake {
@@ -458,9 +457,8 @@ onUnmounted(() => {
   transform: translateY(4px) scale(0.985);
 }
 
-.widget-swap-leave-to {
-  opacity: 0;
-  transform: translateY(-3px) scale(0.99);
+.widget-swap-leave-active {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

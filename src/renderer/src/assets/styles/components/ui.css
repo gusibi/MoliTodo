@@ -1,35 +1,71 @@
-/* 基础组件共享样式：Portal 到 body 的内容无法使用 scoped 样式，集中在此 */
-
+/* Portal 内容挂在 body。独立 scale/translate 保留 Reka 定位和弹窗居中变换。 */
 @keyframes ui-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
 }
 
-@keyframes ui-pop-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
+@keyframes ui-fade-out {
+  to { opacity: 0; }
 }
 
-.ui-overlay[data-state='open'] {
-  animation: ui-fade-in 150ms ease-out;
+@keyframes ui-open {
+  from { opacity: 0; scale: .98; }
 }
 
-.ui-dialog-content[data-state='open'] {
-  animation: ui-pop-in 150ms ease-out;
+@keyframes ui-close {
+  to { opacity: 0; scale: .99; }
 }
 
-.ui-popover-content[data-state='open'] {
-  animation: ui-fade-in 120ms ease-out;
+@keyframes ui-update {
+  from { opacity: .5; translate: 0 2px; }
 }
 
-/* prefers-reduced-motion 由 base.css 全局规则统一降级，这里不重复处理 */
+.ui-overlay[data-state='open'],
+.ui-tooltip-content[data-state$='open'] {
+  animation: ui-fade-in var(--motion-fast) var(--motion-ease);
+}
+
+.ui-overlay[data-state='closed'],
+.ui-tooltip-content[data-state='closed'] {
+  animation: ui-fade-out var(--motion-fast) var(--motion-exit) forwards;
+}
+
+.ui-popover-content { transform-origin: var(--reka-popover-content-transform-origin, center); }
+.ui-dropdown-menu-content { transform-origin: var(--reka-dropdown-menu-content-transform-origin, top); }
+.ui-context-menu-content { transform-origin: var(--reka-context-menu-content-transform-origin, top left); }
+
+:is(.ui-dialog-content, .ui-popover-content, .ui-dropdown-menu-content, .ui-context-menu-content)[data-state='open'] {
+  animation: ui-open var(--motion-enter) var(--motion-ease);
+}
+
+:is(.ui-dialog-content, .ui-popover-content, .ui-dropdown-menu-content, .ui-context-menu-content)[data-state='closed'] {
+  animation: ui-close var(--motion-fast) var(--motion-exit) forwards;
+  pointer-events: none;
+}
+
+.ui-button {
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast), opacity var(--transition-fast), scale var(--transition-fast);
+}
+
+.ui-button:enabled:active:not(.floating-icon) {
+  scale: .98;
+  transition-duration: 65ms;
+}
+
+.task-manager-category-count,
+.agenda-section-count,
+.kanban-column-count,
+.nav-count,
+.flat-task-duration-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.kanban-column-count,
+.flat-task-list-empty-state,
+.kanban-column-empty,
+.task-manager-category-count,
+[role='alert'],
+.today-task-move-feedback,
+.agenda-quick-add-feedback {
+  animation: ui-update var(--motion-enter) var(--motion-ease);
+}

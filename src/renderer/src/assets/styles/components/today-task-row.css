@@ -7,7 +7,7 @@
 
 .today-task-row {
   @apply relative block px-2 py-1.5 rounded-lg;
-  @apply transition-colors duration-150;
+  @apply transition-colors;
   @apply hover:bg-accent/40;
 }
 
@@ -30,7 +30,6 @@
 
 .today-task-row.is-dragging {
   @apply opacity-60 shadow-lg;
-  transform: rotate(1deg) scale(1.01);
   transition: none;
   z-index: 1000;
 }
@@ -80,7 +79,7 @@
 
 .today-task-actions {
   @apply flex items-center gap-0.5 flex-shrink-0;
-  @apply opacity-0 transition-opacity duration-150;
+  @apply opacity-0 transition-opacity;
 }
 
 .today-task-expanded-actions {
@@ -93,7 +92,7 @@
 }
 
 .today-task-action-btn {
-  @apply text-muted-foreground transition-transform duration-150 active:scale-95;
+  @apply text-muted-foreground transition-transform;
 }
 
 /* ===== 元信息行（与标题左缘对齐：16px 圆圈 + 8px 间距） ===== */

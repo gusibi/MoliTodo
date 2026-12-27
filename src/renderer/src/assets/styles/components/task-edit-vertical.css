@@ -5,7 +5,7 @@
 }
 
 .task-edit-vertical {
-  @apply bg-card rounded-none shadow-none p-1 transition-all duration-200 flex-1 flex flex-col overflow-hidden;
+  @apply bg-card rounded-none shadow-none p-1 transition flex-1 flex flex-col overflow-hidden;
   /* 自定义滚动条样式 */
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--muted)) transparent;
@@ -101,7 +101,7 @@
 }
 
 .task-edit-vertical .task-importance-btn {
-  @apply w-6 h-6 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground transition-all duration-200;
+  @apply w-6 h-6 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground transition;
 }
 
 .task-edit-vertical .task-importance-btn:hover {
@@ -126,7 +126,7 @@
 }
 
 .task-edit-vertical .step-add-btn {
-  @apply w-7 h-7 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground transition-all duration-200;
+  @apply w-7 h-7 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground transition;
 }
 
 .task-edit-vertical .step-add-btn:hover {
@@ -174,7 +174,7 @@
 }
 
 .task-edit-vertical .step-delete-btn {
-  @apply w-7 h-7 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground opacity-0 transition-all duration-200;
+  @apply w-7 h-7 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground opacity-0 transition;
 }
 
 .task-edit-vertical .step-item:hover .step-delete-btn {
@@ -203,7 +203,7 @@
 }
 
 .task-edit-vertical .task-option-item {
-  @apply flex items-center justify-between rounded-md transition-all duration-200;
+  @apply flex items-center justify-between rounded-md transition;
 }
 
 .task-edit-vertical .task-option-item:hover {
@@ -231,7 +231,7 @@
 }
 
 .task-edit-vertical .task-option-delete {
-  @apply w-6 h-6 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground mr-2 transition-all duration-200;
+  @apply w-6 h-6 border-none bg-transparent cursor-pointer rounded flex items-center justify-center text-muted-foreground mr-2 transition;
 }
 
 .task-edit-vertical .task-option-delete:hover {
@@ -245,7 +245,7 @@
 
 /* 截止“仅日期 / 加时间”切换的小按钮 */
 .task-edit-vertical .task-option-mini {
-  @apply h-auto min-h-0 border border-border rounded px-1.5 py-0.5 mr-1 bg-transparent cursor-pointer text-[10px] leading-none text-muted-foreground flex-shrink-0 transition-all duration-200;
+  @apply h-auto min-h-0 border border-border rounded px-1.5 py-0.5 mr-1 bg-transparent cursor-pointer text-[10px] leading-none text-muted-foreground flex-shrink-0 transition;
 }
 
 .task-edit-vertical .task-option-mini:hover {
@@ -297,7 +297,7 @@
 }
 
 .task-edit-vertical .reminder-option {
-  @apply w-full flex items-center justify-start gap-2 whitespace-normal py-2 px-3 border-none bg-transparent cursor-pointer rounded-md text-left text-xs text-popover-foreground transition-all duration-200;
+  @apply w-full flex items-center justify-start gap-2 whitespace-normal py-2 px-3 border-none bg-transparent cursor-pointer rounded-md text-left text-xs text-popover-foreground transition;
 }
 
 .task-edit-vertical .reminder-option:hover {
@@ -338,7 +338,7 @@
 
 .task-edit-vertical .date-input,
 .task-edit-vertical .time-input {
-  @apply flex-1 py-2 px-3 border border-border rounded-md text-sm text-foreground bg-input outline-none transition-all duration-200;
+  @apply flex-1 py-2 px-3 border border-border rounded-md text-sm text-foreground bg-input outline-none transition;
 }
 
 .task-edit-vertical .date-input:focus,
@@ -370,7 +370,7 @@
 }
 
 .task-edit-vertical .list-option {
-  @apply w-full flex items-center justify-start gap-3 whitespace-normal py-2 px-3 border-none bg-transparent cursor-pointer rounded-md text-left text-sm text-popover-foreground transition-all duration-200;
+  @apply w-full flex items-center justify-start gap-3 whitespace-normal py-2 px-3 border-none bg-transparent cursor-pointer rounded-md text-left text-sm text-popover-foreground transition;
 }
 
 .task-edit-vertical .list-option:hover {
@@ -471,7 +471,7 @@
 }
 
 .task-edit-vertical .task-action-close {
-  @apply w-8 h-8 border-none bg-transparent cursor-pointer rounded-md flex items-center justify-center text-muted-foreground transition-all duration-200;
+  @apply w-8 h-8 border-none bg-transparent cursor-pointer rounded-md flex items-center justify-center text-muted-foreground transition;
 }
 
 .task-edit-vertical .task-action-close:hover {
@@ -483,7 +483,7 @@
 }
 
 .task-edit-vertical .task-action-save {
-  @apply py-2 px-4 border-none bg-primary text-primary-foreground rounded-md font-medium cursor-pointer transition-all duration-200;
+  @apply py-2 px-4 border-none bg-primary text-primary-foreground rounded-md font-medium cursor-pointer transition;
 }
 
 .task-edit-vertical .task-action-save:hover {
@@ -491,7 +491,7 @@
 }
 
 .task-edit-vertical .task-action-delete {
-  @apply w-8 h-8 border-none bg-transparent cursor-pointer rounded-md flex items-center justify-center text-muted-foreground transition-all duration-200;
+  @apply w-8 h-8 border-none bg-transparent cursor-pointer rounded-md flex items-center justify-center text-muted-foreground transition;
 }
 
 .task-edit-vertical .task-action-delete:hover {
@@ -579,7 +579,7 @@
 
 /* 内联编辑的标题与收起态保持同一基线、同一字号，展开时文字不移动 */
 .task-edit-vertical-container.is-inline .task-title-input {
-  @apply block rounded-md py-0 leading-normal transition-colors duration-150;
+  @apply block rounded-md py-0 leading-normal transition-colors;
   letter-spacing: -0.006em;
 }
 
@@ -602,7 +602,7 @@
 
 .task-edit-vertical-container.is-inline .task-note-textarea {
   @apply rounded-md border-0 bg-transparent px-2 py-1.5 text-xs leading-relaxed text-foreground/85;
-  @apply transition-colors duration-150;
+  @apply transition-colors;
 }
 
 .task-edit-vertical-container.is-inline .task-note-textarea::placeholder {
@@ -630,7 +630,7 @@
 }
 
 .task-edit-vertical-container.is-inline .step-item {
-  @apply -mx-1 gap-2 rounded-md px-1 py-1 transition-colors duration-150;
+  @apply -mx-1 gap-2 rounded-md px-1 py-1 transition-colors;
 }
 
 .task-edit-vertical-container.is-inline .step-item:hover {
@@ -650,7 +650,7 @@
 }
 
 .task-edit-vertical-container.is-inline .step-add {
-  @apply -mx-1 mt-0.5 mb-0 gap-1.5 rounded-md px-1 transition-colors duration-150;
+  @apply -mx-1 mt-0.5 mb-0 gap-1.5 rounded-md px-1 transition-colors;
 }
 
 .task-edit-vertical-container.is-inline .step-add:hover {
@@ -688,7 +688,7 @@
 }
 
 .task-edit-vertical-container.is-inline .task-option-item {
-  @apply rounded-md border-0 bg-transparent transition-colors duration-150;
+  @apply rounded-md border-0 bg-transparent transition-colors;
 }
 
 .task-edit-vertical-container.is-inline .task-option-item:hover {
@@ -742,12 +742,12 @@
 .task-edit-vertical-container.is-inline .task-actions {
   @apply mt-1.5 min-h-8 border-t border-border/40 pb-0.5 pt-2;
   overflow: hidden;
-  animation: task-footer-reveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 .task-edit-vertical-container.is-inline .task-action-close,
 .task-edit-vertical-container.is-inline .task-action-delete {
-  @apply h-7 w-7 rounded-md text-muted-foreground/70 transition-colors duration-150;
+  @apply h-7 w-7 rounded-md text-muted-foreground/70 transition-colors;
 }
 
 .task-edit-vertical-container.is-inline .task-action-close:hover,
@@ -759,7 +759,7 @@
   @apply text-[11px] text-muted-foreground/60;
 }
 
-/* 展开态下拉：标题行即时呈现，备注 / 步骤 / 属性从 0 高度平滑展开 */
+/* 展开时直接分配最终高度，避免反复计算后续任务的位置 */
 .task-edit-vertical-container.is-inline .task-body {
   display: grid;
   grid-template-rows: 1fr;
@@ -771,51 +771,18 @@
   padding-left: var(--today-content-indent);
 }
 
-/* 仅在展开/收起过程中裁剪溢出，稳定后允许属性弹层溢出显示 */
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-enter-active .task-body-inner,
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-leave-active .task-body-inner {
-  overflow: hidden;
-}
-
 .task-body-expand-enter-active {
-  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  transition: opacity var(--motion-enter) var(--motion-ease);
 }
 
 .task-body-expand-leave-active {
-  transition: grid-template-rows 180ms ease-in, opacity 140ms ease;
+  transition: opacity var(--motion-fast) var(--motion-exit);
+  pointer-events: none;
 }
 
-.task-body-expand-enter-active .task-body-inner {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.task-body-expand-leave-active .task-body-inner {
-  transition: transform 180ms ease-in;
-}
-
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-enter-from,
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-leave-to {
-  grid-template-rows: 0fr;
+.task-body-expand-enter-from,
+.task-body-expand-leave-to {
   opacity: 0;
-}
-
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-enter-to,
-.task-edit-vertical-container.is-inline .task-body.task-body-expand-leave-from {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.task-body-expand-enter-from .task-body-inner {
-  transform: translateY(-4px);
-}
-
-.task-body-expand-leave-to .task-body-inner {
-  transform: translateY(-2px);
-}
-
-@keyframes task-footer-reveal {
-  from { opacity: 0; max-height: 0; }
-  to { opacity: 1; max-height: 6rem; }
 }
 
 .task-field-error {

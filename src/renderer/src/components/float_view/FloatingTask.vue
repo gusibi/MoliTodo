@@ -9,8 +9,7 @@
       'task-in-progress': currentStatus === 'doing' && !isTaskOvertime,
       'task-overtime': currentStatus === 'doing' && isTaskOvertime,
       'task-paused': currentStatus === 'paused',
-      'task-reminder-overdue': isReminderOverdue,
-      'animate-pulse': isReminderOverdue
+      'task-reminder-overdue': isReminderOverdue
     }]">
 
       <!-- 关闭按钮 -->
@@ -25,8 +24,7 @@
         <div class="task-tags">
           <!-- 提醒时间标签 -->
           <span v-if="task?.reminderTime" :class="['task-tag', 'task-tag-reminder', {
-            'task-tag-overdue': isReminderOverdue,
-            'animate-bounce': isReminderOverdue
+            'task-tag-overdue': isReminderOverdue
           }]">
             <Calendar class="h-icon-sm w-icon-sm" aria-hidden="true" />
             {{ formatReminderTime(task.reminderTime) }}

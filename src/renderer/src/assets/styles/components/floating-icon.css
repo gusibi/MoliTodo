@@ -13,7 +13,7 @@
   /* 边长跟随设置中的图标大小并铺满窗口（盖住 macOS 26+ 给透明窗口垫的白色衬底）；
      --floating-icon-size 由 FloatingIcon.vue 注入。圆角 20% 须略小于系统衬底圆角。 */
   .floating-icon {
-    @apply relative flex items-center justify-center cursor-grab transition-all duration-300 ease-out;
+    @apply relative flex items-center justify-center cursor-grab transition ease-out;
     @apply rounded-[20%] shadow-lg pointer-events-auto;
     width: 100vw;
     height: 100vh;
@@ -51,7 +51,7 @@
   /* Icon content */
   /* inset-0：内容层铺满图标，日历 logo 才能真正占满（否则绝对定位收缩出蓝边） */
   .floating-icon-content {
-    @apply absolute inset-0 flex items-center justify-center text-white transition-all duration-300;
+    @apply absolute inset-0 flex items-center justify-center text-white transition;
   }
 
   .floating-icon-calendar {

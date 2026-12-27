@@ -16,7 +16,7 @@
 .ai-settings-container::-webkit-scrollbar-thumb,
 .ai-provider-list::-webkit-scrollbar-thumb,
 .ai-provider-config::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/15 rounded-sm transition-colors duration-200;
+  @apply bg-muted-foreground/15 rounded-sm transition-colors;
 }
 
 .ai-settings-container::-webkit-scrollbar-thumb:hover,
@@ -38,7 +38,7 @@
 }
 
 .ai-provider-header {
-  @apply flex items-center p-3 cursor-pointer transition-all duration-200 bg-card hover:bg-muted/50;
+  @apply flex items-center p-3 cursor-pointer transition bg-card hover:bg-muted/50;
 }
 
 .ai-provider-active {
@@ -47,18 +47,7 @@
 
 .ai-provider-config {
   @apply px-3 pb-3 bg-background border-t border-border;
-  animation: slideDown 0.2s ease-out;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    max-height: 0;
-  }
-  to {
-    opacity: 1;
-    max-height: 500px;
-  }
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 .ai-provider-icon {
@@ -91,7 +80,7 @@
 }
 
 .ai-provider-chevron {
-  @apply w-4 h-4 text-muted-foreground transition-transform duration-200;
+  @apply w-4 h-4 text-muted-foreground transition-transform;
 }
 
 .ai-provider-chevron-expanded {
@@ -124,12 +113,12 @@
 
 .setting-form-input {
   @apply px-2.5 py-1.5 border border-border rounded-md bg-background text-foreground text-sm;
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .setting-form-select {
   @apply px-2.5 py-1.5 border border-border rounded-md bg-background text-foreground text-sm;
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
 }
 
 .ai-test-section {
@@ -138,7 +127,7 @@
 
 .ai-test-button {
   @apply px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-xs;
-  @apply transition-all duration-200 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply transition hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .ai-test-loading {
@@ -196,7 +185,7 @@
 
 .custom-provider-select-btn {
   @apply px-2.5 py-0.5 text-xs border border-border rounded-md;
-  @apply transition-colors duration-200 hover:bg-muted;
+  @apply transition-colors hover:bg-muted;
 }
 
 .custom-provider-select-btn.active {
@@ -204,7 +193,7 @@
 }
 
 .custom-provider-delete-btn {
-  @apply p-0.5 text-muted-foreground hover:text-destructive transition-colors duration-200;
+  @apply p-0.5 text-muted-foreground hover:text-destructive transition-colors;
 }
 
 .custom-provider-form {
@@ -217,7 +206,7 @@
 
 .add-custom-provider-btn {
   @apply text-sm flex items-center justify-center gap-1.5 w-full p-2.5 border-2 border-dashed border-border;
-  @apply rounded-lg text-muted-foreground hover:border-primary hover:text-primary transition-colors duration-200;
+  @apply rounded-lg text-muted-foreground hover:border-primary hover:text-primary transition-colors;
 }
 
 .add-icon {
@@ -226,7 +215,7 @@
 
 .setting-button {
   @apply px-3 py-1.5 bg-primary text-primary-foreground rounded-md;
-  @apply transition-all duration-200 hover:bg-primary/90;
+  @apply transition hover:bg-primary/90;
   @apply text-xs font-medium;
 }
 
@@ -262,7 +251,7 @@
 
 .template-textarea {
   @apply w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground text-sm;
-  @apply transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
+  @apply transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary;
   @apply font-mono leading-relaxed resize-y min-h-[200px];
 }
 
@@ -275,7 +264,7 @@
 }
 
 .template-action-btn {
-  @apply px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200;
+  @apply px-3 py-1.5 text-xs font-medium rounded-md transition;
   @apply flex items-center gap-1.5;
 }
 

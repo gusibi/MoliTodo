@@ -58,7 +58,7 @@
 }
 
 .monthly-nav-btn {
-  @apply flex items-center justify-center w-8 h-8 border border-border rounded-md bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-primary disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200;
+  @apply flex items-center justify-center w-8 h-8 border border-border rounded-md bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-primary disabled:opacity-50 disabled:cursor-not-allowed transition;
 }
 
 .monthly-title {
@@ -74,7 +74,7 @@
 }
 
 .monthly-today-btn {
-  @apply px-3 py-1 text-sm rounded-md transition-all duration-200;
+  @apply px-3 py-1 text-sm rounded-md transition;
 }
 
 .monthly-today-btn-current {
@@ -128,7 +128,7 @@
 
 /* Custom event styles */
 .monthly-task-event {
-  @apply rounded px-1.5 py-0.5 my-0.5 text-xs cursor-pointer transition-all duration-200 border-l-2 bg-card text-card-foreground;
+  @apply rounded px-1.5 py-0.5 my-0.5 text-xs cursor-pointer transition border-l-2 bg-card text-card-foreground;
 }
 
 /* Override FullCalendar default event styles */

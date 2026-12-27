@@ -15,7 +15,7 @@
 }
 
 .repeat-selector-toggle {
-  @apply px-3 py-1 text-xs font-medium border border-border rounded-md transition-all duration-200 cursor-pointer bg-card text-muted-foreground;
+  @apply px-3 py-1 text-xs font-medium border border-border rounded-md transition cursor-pointer bg-card text-muted-foreground;
 }
 
 .repeat-selector-toggle:hover {
@@ -38,7 +38,7 @@
 
 /* 重复类型选择 */
 .repeat-type-select {
-  @apply w-full px-2 py-2 text-xs border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply w-full px-2 py-2 text-xs border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .repeat-type-select:hover {
@@ -68,7 +68,7 @@
 }
 
 .weekday-button {
-  @apply p-1 flex items-center justify-center text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply p-1 flex items-center justify-center text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .weekday-button:hover {
@@ -107,7 +107,7 @@
 }
 
 .day-button {
-  @apply w-8 h-8 flex items-center justify-center text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply w-8 h-8 flex items-center justify-center text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .day-button:hover {
@@ -129,7 +129,7 @@
 }
 
 .week-button {
-  @apply px-2 py-1 text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply px-2 py-1 text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .week-button:hover {
@@ -150,7 +150,7 @@
 }
 
 .month-button {
-  @apply px-3 py-1.5 text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply px-3 py-1.5 text-xs font-medium border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .month-button:hover {
@@ -212,7 +212,7 @@
 }
 
 .end-condition-select {
-  @apply w-full px-2 py-2 text-xs border border-border rounded-md bg-card text-card-foreground cursor-pointer transition-all duration-200;
+  @apply w-full px-2 py-2 text-xs border border-border rounded-md bg-card text-card-foreground cursor-pointer transition;
 }
 
 .end-condition-select:hover {

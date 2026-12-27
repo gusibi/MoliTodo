@@ -355,10 +355,17 @@ const saveAllSettings = async () => {
 
 
 // 生命周期
+const handleConfigReloaded = () => {
+  loadConfig()
+}
+
 onMounted(async () => {
   await loadConfig()
   await loadDatabaseStats()
   await loadTaskStats()
+  if (window.electronAPI?.events) {
+    window.electronAPI.events.on('config-reloaded', handleConfigReloaded)
+  }
 
   if (window.electronAPI && window.electronAPI.updates) {
     unsubscribeUpdateState = window.electronAPI.updates.onStateChange((state) => {
@@ -374,6 +381,9 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  if (window.electronAPI?.events) {
+    window.electronAPI.events.off('config-reloaded', handleConfigReloaded)
+  }
   if (unsubscribeUpdateState) {
     unsubscribeUpdateState()
     unsubscribeUpdateState = null

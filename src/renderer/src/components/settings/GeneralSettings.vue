@@ -26,7 +26,7 @@
         </div>
         <div class="setting-item-control">
           <Switch :model-value="config.showNotifications" :label="$t('settings.showNotifications')"
-            @update:model-value="toggleNotifications" />
+            :disabled="notificationPending" @update:model-value="toggleNotifications" />
         </div>
       </div>
 
@@ -37,7 +37,7 @@
         </div>
         <div class="setting-item-control">
           <Switch :model-value="config.notificationSound.enabled" :label="$t('settings.notificationSound')"
-            @update:model-value="toggleNotificationSound" />
+            :disabled="soundPending" @update:model-value="toggleNotificationSound" />
         </div>
       </div>
 
@@ -105,7 +105,7 @@
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { playNotificationSound, getAvailableSounds } from '@/utils/notificationSound.js'
 import { useLanguage } from '@/composables/useLanguage'
@@ -158,14 +158,39 @@ const toggleAutoStart = async (value) => {
   }
 }
 
+const notificationPending = ref(false)
+const soundPending = ref(false)
+
 const toggleNotifications = async (value) => {
+  if (notificationPending.value) return
+  const previous = props.config.showNotifications
+  notificationPending.value = true
   props.config.showNotifications = value
-  await updateConfig('showNotifications', value)
+  try {
+    await updateConfig('showNotifications', value)
+  } catch (error) {
+    console.error('Failed to update notification preference:', error)
+    props.config.showNotifications = previous
+    emit('show-message', t('settings.settingsFailed'), 'error')
+  } finally {
+    notificationPending.value = false
+  }
 }
 
 const toggleNotificationSound = async (value) => {
+  if (soundPending.value) return
+  const previous = props.config.notificationSound.enabled
+  soundPending.value = true
   props.config.notificationSound.enabled = value
-  await updateConfig('notificationSound.enabled', value)
+  try {
+    await updateConfig('notificationSound.enabled', value)
+  } catch (error) {
+    console.error('Failed to update notification sound:', error)
+    props.config.notificationSound.enabled = previous
+    emit('show-message', t('settings.settingsFailed'), 'error')
+  } finally {
+    soundPending.value = false
+  }
 }
 
 const updateNotificationSound = async () => {

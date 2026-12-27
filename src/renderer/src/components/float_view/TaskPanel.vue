@@ -240,6 +240,9 @@
       :loading="purgeConfirm.loading" @update:open="(value) => { if (!value) closePurgeConfirm() }"
       @confirm="confirmPurge" />
 
+    <!-- 删除撤回反馈（非模态，位于面板内；固定/自动隐藏语义保持不变） -->
+    <TaskUndoFeedback bottom="3.25rem" />
+
     <!-- 面板底部 -->
     <div class="task-panel-footer">
       <Button variant="ghost" size="sm" class="footer-stats" @click="openTaskManager">{{ footerStats }}</Button>
@@ -272,6 +275,8 @@ import Checkbox from '../ui/checkbox/Checkbox.vue'
 import TaskStatusCircle from '../task/TaskStatusCircle.vue'
 import TaskWhenBubble from '../task/TaskWhenBubble.vue'
 import TaskReminderBubble from '../task/TaskReminderBubble.vue'
+import TaskUndoFeedback from '../TaskUndoFeedback.vue'
+import { taskUndoState } from '@/composables/useTaskUndo'
 import { usePendingReminders } from '@/composables/usePendingReminders'
 
 const taskStore = useTaskStore()
@@ -875,7 +880,8 @@ const handlePanelMouseLeave = () => {
 
   // 正在输入（含输入法组词）或交互浮层打开时不隐藏
   if (isInputActive() || showContextMenu.value || showDropdown.value || showListDropdown.value
-    || whenMenuTaskId.value !== null || reminderMenuTaskId.value !== null) {
+    || whenMenuTaskId.value !== null || reminderMenuTaskId.value !== null
+    || taskUndoState.visible) {
     return
   }
 
@@ -1076,6 +1082,13 @@ onUnmounted(() => {
 watch(() => taskStore.currentListId, () => {
   loadTasks()
 }, { immediate: false })
+
+// 撤回提示消失后，如果鼠标已不在面板上且未固定，补发离开事件以保持自动隐藏语义
+watch(() => taskUndoState.visible, (visible, previous) => {
+  if (previous && !visible && !isMouseOverPanel.value && !isPinned.value) {
+    nextTick(() => handlePanelMouseLeave())
+  }
+})
 </script>
 
 <style scoped>

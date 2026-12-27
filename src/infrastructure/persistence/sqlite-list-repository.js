@@ -1,4 +1,6 @@
 const List = require('../../domain/entities/list');
+const { waitForRestore } = require('../../application/restore-lock');
+const { withTransaction } = require('./with-transaction');
 
 /**
  * 基于 SQLite 的清单仓储实现
@@ -13,6 +15,7 @@ class SqliteListRepository {
    * @returns {Promise<List[]>}
    */
   async findAll() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -27,6 +30,7 @@ class SqliteListRepository {
    * @returns {Promise<List|null>}
    */
   async findById(id) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -41,6 +45,7 @@ class SqliteListRepository {
    * @returns {Promise<List|null>}
    */
   async findByName(name) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -55,6 +60,7 @@ class SqliteListRepository {
    * @returns {Promise<List>}
    */
   async save(list) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -125,11 +131,24 @@ class SqliteListRepository {
   }
 
   /**
+   * 清空所有清单（仅用于备份恢复事务内）
+   * @returns {Promise<void>}
+   */
+  async clear() {
+    await waitForRestore();
+    if (!this.db) {
+      throw new Error('数据库未初始化');
+    }
+    await this.db.run('DELETE FROM lists');
+  }
+
+  /**
    * 删除清单
    * @param {number} id 清单ID
    * @returns {Promise<boolean>}
    */
   async delete(id) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -149,6 +168,7 @@ class SqliteListRepository {
    * @returns {Promise<number>}
    */
   async getTaskCount(listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -166,6 +186,7 @@ class SqliteListRepository {
    * @returns {Promise<Object>}
    */
   async getTaskStatistics(listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -200,6 +221,7 @@ class SqliteListRepository {
    * @returns {Promise<Object>} 清单ID到统计信息的映射
    */
   async getAllTaskStatistics() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -240,6 +262,7 @@ class SqliteListRepository {
    * @returns {Promise<void>}
    */
   async updateSortOrder(listId, sortOrder) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -256,30 +279,20 @@ class SqliteListRepository {
    * @returns {Promise<void>}
    */
   async batchUpdateSortOrder(updates) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
 
-    const stmt = await this.db.prepare(
-      'UPDATE lists SET sort_order = ?, updated_at = ? WHERE id = ?'
-    );
-
     const now = new Date().toISOString();
-    
-    try {
-      await this.db.exec('BEGIN TRANSACTION');
-      
+    await withTransaction(this.db, async () => {
       for (const update of updates) {
-        await stmt.run([update.sortOrder, now, update.id]);
+        await this.db.run(
+          'UPDATE lists SET sort_order = ?, updated_at = ? WHERE id = ?',
+          [update.sortOrder, now, update.id]
+        );
       }
-      
-      await this.db.exec('COMMIT');
-    } catch (error) {
-      await this.db.exec('ROLLBACK');
-      throw error;
-    } finally {
-      await stmt.finalize();
-    }
+    });
   }
 
   /**
@@ -287,6 +300,7 @@ class SqliteListRepository {
    * @returns {Promise<number>}
    */
   async getMaxSortOrder() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -296,22 +310,11 @@ class SqliteListRepository {
   }
 
   /**
-   * 清空所有清单（保留默认清单）
-   * @returns {Promise<void>}
-   */
-  async clear() {
-    if (!this.db) {
-      throw new Error('数据库未初始化');
-    }
-
-    await this.db.run('DELETE FROM lists WHERE id != 0');
-  }
-
-  /**
    * 获取清单数量
    * @returns {Promise<number>}
    */
   async getCount() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -327,6 +330,7 @@ class SqliteListRepository {
    * @returns {Promise<boolean>}
    */
   async nameExists(name, excludeId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -349,6 +353,7 @@ class SqliteListRepository {
    * @returns {Promise<List[]>}
    */
   async search(query) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -410,6 +415,7 @@ class SqliteListRepository {
    * @returns {Promise<Object>}
    */
   async getStats() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }

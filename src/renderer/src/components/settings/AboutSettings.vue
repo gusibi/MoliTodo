@@ -40,7 +40,7 @@
 
         <div v-if="isDownloading" class="about-update-progress">
           <div class="about-update-progress-track">
-            <div class="about-update-progress-fill" :style="{ width: progressPercent + '%' }"></div>
+            <div class="about-update-progress-fill" :style="{ transform: 'scaleX(' + progressPercent / 100 + ')' }"></div>
           </div>
           <div class="about-update-progress-meta">
             <span>{{ progressPercent }}%</span>
@@ -477,7 +477,8 @@ onUnmounted(() => {
 }
 
 .about-update-progress-fill {
-  @apply h-full bg-primary rounded-full transition-all duration-200;
+  @apply h-full bg-primary rounded-full origin-left;
+  transition: transform var(--motion-panel) var(--motion-ease);
 }
 
 .about-update-progress-meta {
@@ -527,7 +528,7 @@ onUnmounted(() => {
 
 .about-project-link {
   @apply inline-flex items-center gap-2 px-3 py-2 text-sm text-primary hover:text-primary/80;
-  @apply border border-border rounded-md hover:bg-muted transition-colors duration-200;
+  @apply border border-border rounded-md hover:bg-muted transition-colors;
   @apply bg-transparent cursor-pointer;
   text-decoration: none;
 }

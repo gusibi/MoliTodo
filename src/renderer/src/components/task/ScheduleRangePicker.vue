@@ -215,7 +215,7 @@ const endTimeLabel = computed(() => timeLabel(end.value))
 
 .schedule-range-field {
   @apply flex-1 min-w-0 truncate rounded-md px-1.5 py-1 text-[11px] leading-none;
-  @apply text-muted-foreground bg-transparent transition-colors duration-150;
+  @apply text-muted-foreground bg-transparent transition-colors;
 }
 
 .schedule-range-field:hover {

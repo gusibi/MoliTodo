@@ -13,7 +13,7 @@ class GardenUseCases {
     this.gardenRepository = gardenRepository;
   }
 
-  async initializeGarden(now = this.clock.now()) {
+  async initializeGarden(now = this.clock.now(), { manageTransaction = true } = {}) {
     const instant = now instanceof Date ? now : new Date(now);
     if (Number.isNaN(instant.getTime())) {
       throw new TypeError('now 不是有效时间');
@@ -21,7 +21,7 @@ class GardenUseCases {
     const nowIso = instant.toISOString();
     const localDate = this.clock.localDate(instant);
 
-    return withTransaction(this.db, async () => {
+    const work = async () => {
       await this.gardenRepository.ensureState(nowIso);
 
       const alreadyInitialized = await this.gardenRepository.hasSpeciesUnlock('species-1');
@@ -80,7 +80,9 @@ class GardenUseCases {
         state: await this.gardenRepository.getState(),
         plant
       };
-    });
+    };
+
+    return manageTransaction ? withTransaction(this.db, work) : work();
   }
 
   async _createInitialPlant(nowIso, localDate) {

@@ -81,7 +81,11 @@ const navLinks = [
           aria-label="Toggle navigation menu"
         >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <g stroke-linecap="round" stroke-width="2">
+              <path d="M4 6h16" />
+              <path d="M4 12h16" />
+              <path d="M4 18h16" />
+            </g>
           </svg>
         </button>
       </div>
@@ -132,7 +136,10 @@ const navLinks = [
 
     // Close mobile menu on link click
     mobileMenu?.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      a.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileToggle?.setAttribute('aria-expanded', 'false');
+      });
     });
 
     // Navbar border on scroll

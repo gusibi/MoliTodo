@@ -8,10 +8,11 @@
   >
     <LoaderCircle
       v-if="loading"
-      class="h-icon-sm w-icon-sm shrink-0 animate-spin"
+      class="absolute h-icon-sm w-icon-sm animate-spin"
       aria-hidden="true"
     />
-    <slot />
+    <span v-if="loading" class="opacity-0 inline-flex items-center gap-1.5"><slot /></span>
+    <slot v-else />
   </button>
 </template>
 

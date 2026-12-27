@@ -13,7 +13,7 @@
     />
     <span :class="['ui-checkbox-indicator', indicatorClass]" aria-hidden="true">
       <Minus v-if="indeterminate" class="ui-checkbox-mark" />
-      <Check v-else-if="modelValue" class="ui-checkbox-mark" />
+      <Check v-else class="ui-checkbox-mark" />
     </span>
   </label>
 </template>
@@ -64,6 +64,12 @@ defineEmits(['update:modelValue'])
 
 .ui-checkbox-mark {
   @apply h-3 w-3 text-primary-foreground;
+  transition: opacity var(--transition-fast), scale var(--transition-fast);
+}
+
+.ui-checkbox-input:not(:checked):not(:indeterminate) + span .ui-checkbox-mark {
+  opacity: 0;
+  scale: .72;
 }
 
 .ui-checkbox-input:checked + .ui-checkbox-indicator,

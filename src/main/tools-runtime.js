@@ -12,6 +12,7 @@ const FocusUseCases = require('../application/focus-use-cases');
 const PlacementUseCases = require('../application/placement-use-cases');
 const ToolsDataPort = require('../application/tools-data-port');
 const ToolsReadModel = require('../application/tools-read-model');
+const { waitForRestore } = require('../application/restore-lock');
 
 /**
  * 主进程工具域运行时：装配仓储/用例，初始化花园，并按 20 秒心跳推进提醒。
@@ -80,7 +81,7 @@ class ToolsRuntime {
       clock,
       onUpdated: () => this.broadcastToolsUpdated(),
       onShown: () => {
-        if (windowManager && typeof windowManager.playNotificationSound === 'function') {
+        if (this.isNotificationsEnabled() && windowManager && typeof windowManager.playNotificationSound === 'function') {
           windowManager.playNotificationSound();
         }
       }
@@ -96,7 +97,7 @@ class ToolsRuntime {
     await this.reminderUseCases.rescheduleMissing(this.clock.now());
     await this.tick();
     const pending = await this.reminderUseCases.resumePending(this.clock.now());
-    await this.popupPresenter.present(pending);
+    await this.deliverReminderIntents(pending, this.clock.now());
     await this.tickFocus();
     this.syncFocusHeartbeat();
     this.start();
@@ -131,6 +132,7 @@ class ToolsRuntime {
   }
 
   async syncFocusHeartbeat() {
+    await waitForRestore();
     try {
       const active = await this.focusRepository.findActiveSession();
       this._setFocusHeartbeat(Boolean(active && active.status === 'running'));
@@ -157,12 +159,75 @@ class ToolsRuntime {
     }
   }
 
+  isNotificationsEnabled() {
+    const store = this.windowManager?.configStore;
+    if (store && typeof store.get === 'function') {
+      try {
+        return store.get('showNotifications', true) !== false;
+      } catch (error) {
+        return true;
+      }
+    }
+    try {
+      const config = this.windowManager?.getConfig?.();
+      if (config && Object.prototype.hasOwnProperty.call(config, 'showNotifications')) {
+        return config.showNotifications !== false;
+      }
+    } catch (error) {
+      // 配置不可读时保持既有默认行为
+    }
+    return true;
+  }
+
+  async suppressReminderIntents(intents = [], now = this.clock.now()) {
+    let suppressed = 0;
+    for (const intent of intents) {
+      const occurrenceId = intent?.occurrence?.id;
+      if (!occurrenceId) continue;
+      try {
+        await this.reminderUseCases.expireOccurrence(occurrenceId, now);
+        suppressed++;
+      } catch (error) {
+        console.error('抑制健康提醒失败:', error);
+      }
+    }
+    return suppressed;
+  }
+
+  async deliverReminderIntents(intents = [], now = this.clock.now()) {
+    if (!intents || intents.length === 0) return false;
+    if (!this.isNotificationsEnabled()) {
+      await this.suppressReminderIntents(intents, now);
+      return false;
+    }
+    await this.popupPresenter.present(intents);
+    return true;
+  }
+
+  async handleNotificationToggle(enabled, now = this.clock.now()) {
+    await waitForRestore();
+    if (enabled !== false) return;
+    const queued = this.popupPresenter.queue ? [...this.popupPresenter.queue] : [];
+    for (const intent of queued) {
+      const occurrenceId = intent?.occurrence?.id;
+      if (!occurrenceId) continue;
+      try {
+        await this.reminderUseCases.expireOccurrence(occurrenceId, now);
+      } catch (error) {
+        console.error('清除排队健康提醒失败:', error);
+      }
+    }
+    this.popupPresenter.reset();
+    this.broadcastToolsUpdated();
+  }
+
   async tick(now = this.clock.now()) {
+    await waitForRestore();
     if (this.tickInFlight) return null;
     this.tickInFlight = true;
     try {
       const result = await this.reminderUseCases.tick(now);
-      await this.popupPresenter.present(result.intents);
+      await this.deliverReminderIntents(result.intents, now);
       if (result.intents.length > 0 || result.cleaned > 0) {
         this.broadcastToolsUpdated();
       }
@@ -173,6 +238,7 @@ class ToolsRuntime {
   }
 
   async tickFocus(now = this.clock.now()) {
+    await waitForRestore();
     if (this.focusTickInFlight) return null;
     this.focusTickInFlight = true;
     try {
@@ -188,7 +254,9 @@ class ToolsRuntime {
               Math.round((result.completedSession?.plannedSeconds || 0) / 60)
             )
           };
-          this.windowManager?.notifyFocusCompleted?.(result.state);
+          if (this.isNotificationsEnabled()) {
+            this.windowManager?.notifyFocusCompleted?.(result.state);
+          }
           await this.autoPlaceNewItem(result.activity?.inventoryItemId);
         }
         this.broadcastToolsUpdated();
@@ -202,6 +270,7 @@ class ToolsRuntime {
   }
 
   async autoPlaceNewItem(inventoryItemId) {
+    await waitForRestore();
     if (!this.autoPlace || !inventoryItemId) return [];
     return this.placementUseCases.autoPlace({
       now: this.clock.now(),
@@ -210,6 +279,7 @@ class ToolsRuntime {
   }
 
   async setAutoPlace(enabled) {
+    await waitForRestore();
     this.autoPlace = Boolean(enabled);
     if (this.windowManager?.configStore?.set) {
       this.windowManager.configStore.set('tools.autoPlace', this.autoPlace);
@@ -219,11 +289,13 @@ class ToolsRuntime {
   }
 
   async getFocusState(now = this.clock.now()) {
+    await waitForRestore();
     const state = await this.focusUseCases.getState(now);
     return { ...state, notice: this.focusNotice };
   }
 
   async startFocus(input = {}) {
+    await waitForRestore();
     const state = await this.focusUseCases.start(input);
     this.focusNotice = null;
     this.broadcastToolsUpdated();
@@ -232,6 +304,7 @@ class ToolsRuntime {
   }
 
   async dismissFocusNotice() {
+    await waitForRestore();
     this.focusNotice = null;
     const state = await this.getFocusState();
     this.broadcastToolsUpdated();
@@ -239,6 +312,7 @@ class ToolsRuntime {
   }
 
   async pauseFocus(now = this.clock.now()) {
+    await waitForRestore();
     const state = await this.focusUseCases.pause(now);
     this.broadcastToolsUpdated();
     this.syncFocusHeartbeat();
@@ -246,6 +320,7 @@ class ToolsRuntime {
   }
 
   async resumeFocus(now = this.clock.now()) {
+    await waitForRestore();
     const state = await this.focusUseCases.resume(now);
     this.broadcastToolsUpdated();
     this.syncFocusHeartbeat();
@@ -253,6 +328,7 @@ class ToolsRuntime {
   }
 
   async cancelFocus(now = this.clock.now()) {
+    await waitForRestore();
     const state = await this.focusUseCases.cancel(now);
     this.broadcastToolsUpdated();
     this.syncFocusHeartbeat();
@@ -260,6 +336,7 @@ class ToolsRuntime {
   }
 
   async skipFocusBreak(now = this.clock.now()) {
+    await waitForRestore();
     const state = await this.focusUseCases.skipBreak(now);
     this.broadcastToolsUpdated();
     this.syncFocusHeartbeat();
@@ -267,6 +344,7 @@ class ToolsRuntime {
   }
 
   async handleSuspend() {
+    await waitForRestore();
     const active = await this.focusRepository.findActiveSession();
     if (active && active.status === 'running') {
       await this.focusUseCases.pause(this.clock.now());
@@ -277,6 +355,7 @@ class ToolsRuntime {
   }
 
   async handleResume() {
+    await waitForRestore();
     if (!this.focusPausedForSleep) return;
     this.focusPausedForSleep = false;
     const active = await this.focusRepository.findActiveSession();
@@ -288,22 +367,26 @@ class ToolsRuntime {
   }
 
   async listReminderRules() {
+    await waitForRestore();
     return this.reminderRepository.listRules();
   }
 
   async createReminderRule(input) {
+    await waitForRestore();
     const rule = await this.reminderUseCases.createRule(input);
     this.broadcastToolsUpdated();
     return rule;
   }
 
   async updateReminderRule(ruleId, updates) {
+    await waitForRestore();
     const rule = await this.reminderUseCases.updateRule(ruleId, updates);
     this.broadcastToolsUpdated();
     return rule;
   }
 
   async deleteReminderRule(ruleId) {
+    await waitForRestore();
     const result = await this.reminderUseCases.deleteRule(ruleId);
     this.broadcastToolsUpdated();
     return result;
@@ -314,6 +397,7 @@ class ToolsRuntime {
   }
 
   async respondReminder(occurrenceId, action) {
+    await waitForRestore();
     const result = this.popupPresenter.has(occurrenceId)
       ? await this.popupPresenter.respond(occurrenceId, action)
       : await this.reminderUseCases.respond(occurrenceId, action, this.clock.now());
@@ -323,22 +407,27 @@ class ToolsRuntime {
   }
 
   async getShellSnapshot(now = this.clock.now()) {
+    await waitForRestore();
     return this.readModel.getShellSnapshot(now);
   }
 
   async getGardenView(now = this.clock.now()) {
+    await waitForRestore();
     return this.readModel.getGardenView(now);
   }
 
   async getHealthView(now = this.clock.now()) {
+    await waitForRestore();
     return this.readModel.getHealthView(now);
   }
 
   async getClaimOptions(claimId) {
+    await waitForRestore();
     return this.rewardUseCases.getClaimOptions(claimId);
   }
 
   async claimReward(claimId, selectedItemId = null) {
+    await waitForRestore();
     const result = await this.rewardUseCases.claimReward(
       claimId,
       { selectedItemId },
@@ -350,57 +439,71 @@ class ToolsRuntime {
   }
 
   async placeItem(inventoryId, position = null) {
+    await waitForRestore();
     const placement = await this.placementUseCases.placeItem({ inventoryId, position });
     this.broadcastToolsUpdated();
     return placement;
   }
 
   async moveItem(inventoryId, position) {
+    await waitForRestore();
     const placement = await this.placementUseCases.moveItem({ inventoryId, position });
     this.broadcastToolsUpdated();
     return placement;
   }
 
   async removePlacement(inventoryId) {
+    await waitForRestore();
     const placement = await this.placementUseCases.removeItem(inventoryId);
     this.broadcastToolsUpdated();
     return placement;
   }
 
   async exportToolsData() {
+    await waitForRestore();
     return this.dataPort.exportToolsData();
   }
 
-  async importToolsData(snapshot) {
-    const result = await this.dataPort.importToolsData(snapshot);
-    this.focusPausedForSleep = false;
-    this.popupPresenter.reset();
-    this.syncFocusHeartbeat();
-    this.broadcastToolsUpdated();
+  async importToolsData(snapshot, { manageTransaction = true, deferEffects = false } = {}) {
+    await waitForRestore();
+    const result = await this.dataPort.importToolsData(snapshot, { manageTransaction });
+    if (!deferEffects) {
+      await this.resetAfterImport({ broadcast: true });
+    }
     return result;
   }
 
-  async clearToolsData() {
-    await this.dataPort.clearToolsData();
+  async resetAfterImport({ broadcast = true } = {}) {
+    await waitForRestore();
     this.focusPausedForSleep = false;
     this.popupPresenter.reset();
-    this.syncFocusHeartbeat();
-    this.broadcastToolsUpdated();
+    await this.reminderUseCases.rescheduleMissing(this.clock.now());
+    await this.syncFocusHeartbeat();
+    if (broadcast) this.broadcastToolsUpdated();
+  }
+
+  async clearToolsData() {
+    await waitForRestore();
+    await this.dataPort.clearToolsData();
+    await this.resetAfterImport({ broadcast: true });
   }
 
   async plantSeed(speciesId) {
+    await waitForRestore();
     const result = await this.gardenUseCases.plantSeed({ speciesId });
     this.broadcastToolsUpdated();
     return result;
   }
 
   async claimBasicSeed() {
+    await waitForRestore();
     const result = await this.gardenUseCases.claimBasicSeed();
     this.broadcastToolsUpdated();
     return result;
   }
 
   async mergeTrees({ speciesId, fromTier } = {}) {
+    await waitForRestore();
     const result = await this.gardenUseCases.mergeTrees({
       speciesId,
       fromTier,

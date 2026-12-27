@@ -26,21 +26,27 @@ defineProps({
 
 <style scoped>
 .task-status-circle {
-  @apply w-4 h-4 rounded-full border-[1.5px] flex items-center justify-center;
+  @apply w-4 h-4 rounded-full transition-colors border-[1.5px] flex items-center justify-center;
 }
 
 .task-status-circle.status-todo {
   @apply border-muted-foreground/40;
 }
 
-/* doing：空心圆 + 中心小圆点脉冲（进行中状态，非播放按钮） */
+.status-done svg,
+.status-paused svg,
+.status-doing::after {
+  animation: ui-open var(--motion-fast) var(--motion-ease);
+}
+
+/* doing：空心圆 + 中心小圆点（进行中状态，非播放按钮） */
 .task-status-circle.status-doing {
   @apply border-status-doing;
 }
 
 .task-status-circle.status-doing::after {
   content: '';
-  @apply w-1.5 h-1.5 rounded-full bg-status-doing animate-pulse;
+  @apply w-1.5 h-1.5 rounded-full bg-status-doing;
 }
 
 .task-status-circle.status-done {

@@ -284,7 +284,7 @@
 
 .task-tooltip-content {
   @apply bg-popover text-popover-foreground px-3 py-2 rounded-md shadow-lg border border-border text-xs whitespace-pre-line max-w-xs;
-  animation: tooltip-fade-in 0.2s ease-out;
+  animation: tooltip-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 @keyframes tooltip-fade-in {

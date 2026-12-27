@@ -24,24 +24,13 @@
 .date-picker-popup-fixed {
   @apply bg-popover border border-border rounded-xl shadow-xl p-3 text-xs overflow-visible;
   z-index: 9999;
-  animation: slideIn 0.2s ease-out;
+  animation: ui-open var(--motion-enter) var(--motion-ease);
 }
 
 /* 保留旧的相对定位样式作为后备 */
 .task-edit-vertical .date-picker-popup {
   @apply absolute z-50 mt-2 bg-popover border border-border rounded-xl shadow-xl p-3 text-xs overflow-hidden;
-  animation: slideIn 0.2s ease-out;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: ui-open var(--motion-enter) var(--motion-ease);
 }
 
 /* 主容器样式 - 固定弹出层 */
@@ -67,12 +56,12 @@
 
 .task-edit-vertical .vc-arrow,
 .date-picker-popup-fixed .vc-arrow {
-  @apply text-muted-foreground hover:text-foreground hover:bg-accent rounded-full p-1 transition-all duration-200;
+  @apply text-muted-foreground hover:text-foreground hover:bg-accent rounded-full p-1 transition;
 }
 
 .task-edit-vertical .vc-select,
 .date-picker-popup-fixed .vc-select {
-  @apply bg-muted/50 text-foreground hover:bg-muted/70 border border-border rounded-md text-xs px-2 py-1 font-medium transition-all duration-200;
+  @apply bg-muted/50 text-foreground hover:bg-muted/70 border border-border rounded-md text-xs px-2 py-1 font-medium transition;
 }
 
 /* 日期网格样式 */
@@ -94,7 +83,7 @@
 /* 日期单元格样式 */
 .task-edit-vertical .vc-day,
 .date-picker-popup-fixed .vc-day {
-  @apply text-foreground hover:bg-accent hover:text-accent-foreground text-xs rounded-md transition-all duration-200 flex items-center justify-center h-8 w-8 mx-auto;
+  @apply text-foreground hover:bg-accent hover:text-accent-foreground text-xs rounded-md transition flex items-center justify-center h-8 w-8 mx-auto;
 }
 
 .task-edit-vertical .vc-day-content,

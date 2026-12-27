@@ -6,6 +6,7 @@ const UpdateService = require('./update-service');
 const LocalApiServer = require('./local-api-server');
 const ToolsRuntime = require('./tools-runtime');
 const { createClock } = require('./clock');
+const { recoverInterruptedRestore } = require('../application/backup-restore-service');
 
 // E2E 测试：使用独立用户数据目录与临时数据库，绝不读写开发者或用户真实数据
 if (process.env.MOLI_E2E_USER_DATA) {
@@ -180,6 +181,21 @@ class MoliTodoApp {
 
   async initializeServices() {
     try {
+      // 在打开 SQLite 与加载配置前，检查是否有中断的备份恢复需要回滚
+      try {
+        const userDataPath = app.getPath('userData');
+        const recovery = await recoverInterruptedRestore({
+          dbPath: path.join(userDataPath, 'tasks.db')
+        });
+        if (recovery.recovered) {
+          console.log('检测到中断的备份恢复，已从恢复点回滚数据库与配置');
+        } else if (recovery.recoveryPointKept) {
+          console.error('中断的备份恢复回滚失败，恢复点已保留:', recovery.error);
+        }
+      } catch (recoveryError) {
+        console.error('检查中断的备份恢复失败:', recoveryError);
+      }
+
       // 这里可以根据配置选择不同的存储方式
       this.taskRepository = new SqliteTaskRepository();
       await this.taskRepository.initialize();
@@ -315,6 +331,8 @@ class MoliTodoApp {
       if (this.windowManager.isFirstLaunch()) return;
 
       this.windowManager.configStore.set('timeModelUpgradeNoticeShown', true);
+      // 通知关闭时抑制这次一次性系统通知，之后重新打开也不补发
+      if (!this.windowManager.areNotificationsEnabled()) return;
 
       const tasks = await this.taskService.getAllTasks();
       const affected = tasks.filter((task) => {

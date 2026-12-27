@@ -56,7 +56,7 @@
   @apply bg-input border border-border/70 rounded-lg;
   @apply text-[13px] text-foreground placeholder:text-muted-foreground/70;
   @apply focus:outline-none focus:ring-2 focus:ring-ring/25 focus:border-primary/60;
-  @apply shadow-sm transition-all;
+  @apply shadow-sm transition;
 }
 
 /* 解析出的日期 chip 预览（点击移除 = 本次创建不设置日期） */
@@ -103,25 +103,14 @@
 
 .task-panel-list {
   @apply flex flex-col;
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
 
 /* ===== Task Row（Things 式扁平行，hover 浮现操作） ===== */
 .task-panel-card {
   @apply relative flex flex-col px-1.5 py-1 rounded-lg;
-  @apply transition-colors duration-150;
+  @apply transition-colors;
   @apply hover:bg-accent/40;
-  animation: row-fade-in 0.2s ease-out;
-}
-
-@keyframes row-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .task-panel-card.status-done {
@@ -198,7 +187,7 @@
 /* ===== Task Card Actions（hover / focus-within 浮现，28px 点击区） ===== */
 .task-card-actions {
   @apply flex items-center gap-0.5 flex-shrink-0;
-  @apply opacity-0 transition-opacity duration-150;
+  @apply opacity-0 transition-opacity;
 }
 
 .task-panel-card:hover .task-card-actions,

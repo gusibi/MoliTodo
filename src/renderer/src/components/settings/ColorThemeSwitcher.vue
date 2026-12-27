@@ -71,7 +71,7 @@ const handleThemeChange = async (themeId) => {
 }
 
 .color-theme-option {
-  @apply flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer transition-all duration-200;
+  @apply flex items-center gap-3 p-3 border border-border rounded-lg cursor-pointer transition;
   @apply hover:border-primary/50 hover:bg-accent/50;
 }
 

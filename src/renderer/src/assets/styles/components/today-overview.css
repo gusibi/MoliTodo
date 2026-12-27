@@ -206,7 +206,7 @@
 
 .agenda-flash-enter-active,
 .agenda-flash-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .agenda-flash-enter-from,
@@ -335,8 +335,14 @@
 }
 
 .today-drawer-enter-active,
-.today-drawer-leave-active {
-  transition: transform 0.25s ease, opacity 0.25s ease;
+.today-drawer-enter-active .today-calendar-drawer {
+  transition: opacity var(--motion-panel) var(--motion-ease), transform var(--motion-panel) var(--motion-ease);
+}
+
+.today-drawer-leave-active,
+.today-drawer-leave-active .today-calendar-drawer {
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--motion-exit), transform var(--motion-fast) var(--motion-exit);
 }
 
 .today-drawer-enter-from,
@@ -346,7 +352,7 @@
 
 .today-drawer-enter-from .today-calendar-drawer,
 .today-drawer-leave-to .today-calendar-drawer {
-  transform: translateX(100%);
+  transform: translateX(16px);
 }
 
 /* ---------- 编辑面板 ---------- */
@@ -356,11 +362,11 @@
 }
 
 .today-edit-enter-active {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  transition: transform var(--motion-panel) var(--motion-ease), opacity var(--transition-fast);
 }
 
 .today-edit-leave-active {
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: transform var(--motion-fast) var(--motion-exit), opacity var(--transition-fast);
 }
 
 .today-edit-enter-from,

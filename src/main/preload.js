@@ -15,6 +15,7 @@ const electronAPI = {
     complete: (taskId) => ipcRenderer.invoke('complete-task', taskId),
     delete: (taskId) => ipcRenderer.invoke('delete-task', taskId),
     deleteBatch: (taskIds) => ipcRenderer.invoke('delete-tasks-batch', taskIds),
+    undoDelete: (token) => ipcRenderer.invoke('undo-task-delete', token),
     getDeletedTasks: () => ipcRenderer.invoke('get-deleted-tasks'),
     restore: (taskId) => ipcRenderer.invoke('restore-task', taskId),
     purge: (taskId) => ipcRenderer.invoke('purge-task', taskId),
@@ -96,6 +97,9 @@ const electronAPI = {
   data: {
     export: () => ipcRenderer.invoke('export-data'),
     import: () => ipcRenderer.invoke('import-data'),
+    previewImport: () => ipcRenderer.invoke('preview-import-data'),
+    applyImport: (token) => ipcRenderer.invoke('apply-import-data', token),
+    cancelImportPreview: (token) => ipcRenderer.invoke('cancel-import-preview', token),
     clear: () => ipcRenderer.invoke('clear-all-data'),
     getStats: () => ipcRenderer.invoke('get-database-stats')
   },
@@ -179,6 +183,7 @@ const electronAPI = {
         'task-updated',
         'lists-updated',
         'config-updated',
+        'config-reloaded',
         'background-updated',
         'task-reminder',
         'panel-mouse-enter',

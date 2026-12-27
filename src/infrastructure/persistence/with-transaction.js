@@ -5,13 +5,27 @@
  * “cannot start a transaction within a transaction”。
  */
 
+const { waitForRestore } = require('../../application/restore-lock');
+
 const transactionQueues = new WeakMap();
+
+async function waitForPendingTransactions(db) {
+  for (;;) {
+    const pending = transactionQueues.get(db);
+    if (!pending) return;
+    try {
+      await pending;
+    } catch (_) {}
+    if (transactionQueues.get(db) === pending) return;
+  }
+}
 
 async function withTransaction(db, work) {
   if (typeof work !== 'function') {
     throw new TypeError('withTransaction 需要传入工作函数');
   }
 
+  await waitForRestore();
   const previous = transactionQueues.get(db) || Promise.resolve();
   let release;
   const gate = new Promise((resolve) => {
@@ -34,6 +48,10 @@ async function withTransaction(db, work) {
         await db.exec('ROLLBACK');
       } catch (rollbackError) {
         console.error('事务回滚失败:', rollbackError);
+        if (error && typeof error === 'object') {
+          error.rollbackFailed = true;
+          error.rollbackError = rollbackError;
+        }
       }
       throw error;
     }
@@ -45,4 +63,4 @@ async function withTransaction(db, work) {
   }
 }
 
-module.exports = { withTransaction };
+module.exports = { withTransaction, waitForPendingTransactions };

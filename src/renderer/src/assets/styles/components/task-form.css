@@ -34,12 +34,12 @@
 
 /* 任务表单输入框 */
 .task-form-input {
-  @apply w-full px-4 py-3 border border-input rounded-lg text-sm bg-background text-foreground transition-all duration-200 focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/20;
+  @apply w-full px-4 py-3 border border-input rounded-lg text-sm bg-background text-foreground transition focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/20;
 }
 
 /* 任务表单文本域 */
 .task-form-textarea {
-  @apply w-full px-4 py-3 border border-input rounded-lg text-sm bg-background text-foreground transition-all duration-200 focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 resize-y min-h-[80px];
+  @apply w-full px-4 py-3 border border-input rounded-lg text-sm bg-background text-foreground transition focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 resize-y min-h-[80px];
 }
 
 /* 任务表单按钮容器 */
@@ -52,7 +52,7 @@
 
 /* 任务表单主要按钮 */
 .task-form-btn-primary {
-  @apply px-5 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground text-sm font-medium rounded-md transition-all duration-200 min-w-[80px];
+  @apply px-5 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground text-sm font-medium rounded-md transition min-w-[80px];
   
   /* 响应式设计 */
   @apply sm:w-full;
@@ -60,7 +60,7 @@
 
 /* 任务表单次要按钮 */
 .task-form-btn-secondary {
-  @apply px-5 py-2.5 bg-secondary hover:bg-secondary/80 text-secondary-foreground text-sm font-medium rounded-md transition-all duration-200 min-w-[80px];
+  @apply px-5 py-2.5 bg-secondary hover:bg-secondary/80 text-secondary-foreground text-sm font-medium rounded-md transition min-w-[80px];
   
   /* 响应式设计 */
   @apply sm:w-full;

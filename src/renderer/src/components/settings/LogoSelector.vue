@@ -240,7 +240,7 @@ const selectLogo = async (logoId) => {
   background-color: #f0f9ff;
   border: 1px solid #0ea5e9;
   border-radius: 8px;
-  animation: slideIn 0.3s ease-out;
+  animation: ui-open var(--motion-enter) var(--motion-ease);
 }
 
 .icon-tip-content {
@@ -287,24 +287,12 @@ const selectLogo = async (logoId) => {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .icon-tip-close:hover {
   background-color: #e2e8f0;
   color: #475569;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* 暗色主题适配 */

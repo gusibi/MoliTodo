@@ -7,6 +7,7 @@ const Task = require('../../domain/entities/task');
 const taskTime = require('../../domain/services/task-time');
 const DatabaseMigration = require('./database-migration');
 const { withTransaction } = require('./with-transaction');
+const { waitForRestore } = require('../../application/restore-lock');
 
 /**
  * 基于 SQLite 的任务仓储实现
@@ -467,6 +468,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findAll() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -481,6 +483,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task|null>}
    */
   async findById(id) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -494,6 +497,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findDeleted() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -508,6 +512,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findIncomplete(listId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -532,6 +537,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findCompleted(listId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -556,6 +562,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task>}
    */
   async save(task) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -619,6 +626,7 @@ class SqliteTaskRepository {
    * @returns {Promise<boolean>}
    */
   async delete(id) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -633,6 +641,7 @@ class SqliteTaskRepository {
    * @returns {Promise<number>}
    */
   async getIncompleteCount(listId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -654,6 +663,7 @@ class SqliteTaskRepository {
    * @returns {Promise<void>}
    */
   async clear() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -667,6 +677,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findByListId(listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -685,6 +696,7 @@ class SqliteTaskRepository {
    * @returns {Promise<boolean>}
    */
   async updateListId(taskId, listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -703,6 +715,7 @@ class SqliteTaskRepository {
    * @returns {Promise<number>} 更新的任务数量
    */
   async batchUpdateListId(taskIds, listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -729,6 +742,7 @@ class SqliteTaskRepository {
    * @returns {Promise<boolean>}
    */
   async updateMetadata(taskId, metadata) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -746,6 +760,7 @@ class SqliteTaskRepository {
    * @returns {Promise<number>} 删除的任务数量
    */
   async deleteByListId(listId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -761,6 +776,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async searchTasks(query, listId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -792,6 +808,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Object>}
    */
   async getOptimizedListTaskCounts() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -830,6 +847,7 @@ class SqliteTaskRepository {
    * @returns {Promise<void>}
    */
   async optimize() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -852,6 +870,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Object>}
    */
   async validateDataIntegrity() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -931,6 +950,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Object>}
    */
   async repairDataIntegrity() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -938,8 +958,7 @@ class SqliteTaskRepository {
     const repairs = [];
 
     try {
-      await this.db.exec('BEGIN TRANSACTION');
-
+      await withTransaction(this.db, async () => {
       // 修复孤立任务（移动到默认清单）
       const orphanRepair = await this.db.run(`
         UPDATE tasks 
@@ -985,7 +1004,7 @@ class SqliteTaskRepository {
         });
       }
 
-      await this.db.exec('COMMIT');
+      });
 
       return {
         success: true,
@@ -994,7 +1013,6 @@ class SqliteTaskRepository {
       };
 
     } catch (error) {
-      await this.db.exec('ROLLBACK');
       return {
         success: false,
         error: error.message,
@@ -1008,6 +1026,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Object>}
    */
   async getStats() {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -1029,6 +1048,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Date|null>}
    */
   async getLastUpdatedTime() {
+    await waitForRestore();
     try {
       const result = await this.db.get(`
         SELECT MAX(updated_at) as last_updated 
@@ -1049,6 +1069,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findRecurringTasks(listId = null) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -1073,6 +1094,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findOverrideInstances(seriesId) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -1090,6 +1112,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task[]>}
    */
   async findOverrideInstancesBySeriesIds(seriesIds) {
+    await waitForRestore();
     if (!this.db) {
       throw new Error('数据库未初始化');
     }
@@ -1113,6 +1136,7 @@ class SqliteTaskRepository {
    * @returns {Promise<Task|null>}
    */
   async findOverrideInstance(seriesId, occurrenceDate) {
+    await waitForRestore();
     const instances = await this.findOverrideInstances(seriesId);
     const targetKey = taskTime.localDateKey(occurrenceDate);
     if (!targetKey) return null;

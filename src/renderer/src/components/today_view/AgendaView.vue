@@ -20,8 +20,7 @@
         <section class="agenda-section agenda-section-unplanned" data-agenda-section="unplanned">
           <button type="button" class="agenda-section-header is-button"
             :aria-expanded="unplannedExpanded" @click="toggleUnplanned">
-            <ChevronDown v-if="unplannedExpanded" class="h-icon-md w-icon-md" aria-hidden="true" />
-            <ChevronRight v-else class="h-icon-md w-icon-md" aria-hidden="true" />
+            <ChevronRight :class="{ 'rotate-90': unplannedExpanded }" class="transition-transform h-icon-md w-icon-md" aria-hidden="true" />
             <span class="agenda-section-title">{{ $t('today.unplanned') }}</span>
             <span class="agenda-section-count">{{ model.unplanned.length }}</span>
           </button>
@@ -44,8 +43,7 @@
           data-agenda-section="overdue">
           <button type="button" class="agenda-section-header is-button" :aria-expanded="overdueExpanded"
             @click="overdueExpanded = !overdueExpanded">
-            <ChevronDown v-if="overdueExpanded" class="h-icon-md w-icon-md" aria-hidden="true" />
-            <ChevronRight v-else class="h-icon-md w-icon-md" aria-hidden="true" />
+            <ChevronRight :class="{ 'rotate-90': overdueExpanded }" class="transition-transform h-icon-md w-icon-md" aria-hidden="true" />
             <AlertCircle class="agenda-section-icon-overdue h-icon-md w-icon-md" aria-hidden="true" />
             <span class="agenda-section-title">{{ $t('today.overdue') }}</span>
             <span class="agenda-section-count agenda-count-overdue">{{ model.overdue.length }}</span>
@@ -260,7 +258,6 @@ import {
   AlertCircle,
   BellOff,
   CalendarCheck,
-  ChevronDown,
   ChevronRight,
   Crosshair,
   History,

@@ -38,7 +38,7 @@
 }
 
 .flat-task-list-input-wrapper {
-  @apply relative p-3 border border-border rounded-lg bg-background transition-all duration-200;
+  @apply relative p-3 border border-border rounded-lg bg-background transition;
 }
 
 .flat-task-list-input-wrapper:focus-within {
@@ -59,7 +59,7 @@
 }
 
 .flat-task-list-split-btn {
-  @apply flex items-center gap-1.5 px-2 py-1 rounded text-sm text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer border border-transparent hover:border-border/50;
+  @apply flex items-center gap-1.5 px-2 py-1 rounded text-sm text-muted-foreground hover:text-foreground transition cursor-pointer border border-transparent hover:border-border/50;
 }
 
 .flat-task-list-split-btn.active {
@@ -67,7 +67,7 @@
 }
 
 .flat-task-list-split-btn svg {
-  @apply transition-colors duration-200;
+  @apply transition-colors;
 }
 
 .flat-task-list-split-btn.active svg {
@@ -89,7 +89,7 @@
 }
 
 .flat-task-list-send-btn {
-  @apply flex items-center justify-center w-7 h-7 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all duration-200;
+  @apply flex items-center justify-center w-7 h-7 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition;
 }
 
 /* Task List Items */
@@ -154,7 +154,7 @@
 }
 
 .flat-task-list-control-btn {
-  @apply flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md cursor-pointer transition-all duration-200 bg-muted border border-border/10 text-muted-foreground;
+  @apply flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md cursor-pointer transition bg-muted border border-border/10 text-muted-foreground;
 }
 
 .flat-task-list-control-btn:hover {
@@ -198,12 +198,12 @@
 }
 
 .flat-task-group-collapse-icon {
-  @apply text-xs transition-transform duration-200 text-muted-foreground;
+  @apply text-xs transition-transform text-muted-foreground;
 }
 
 /* Task List */
 .flat-task-group-items {
-  @apply list-none p-0 m-0 transition-all duration-300;
+  @apply list-none p-0 m-0 transition;
 }
 
 .flat-task-group-collapsed {
@@ -221,7 +221,7 @@
 
 /* Task Item */
 .flat-task-item {
-  @apply flex items-start w-full py-2.5 cursor-pointer transition-all duration-200 gap-2;
+  @apply flex items-start w-full py-2.5 cursor-pointer transition gap-2;
 }
 
 .flat-task-item:hover,
@@ -232,7 +232,6 @@
 /* 拖拽状态样式 */
 .flat-task-item-dragging {
   @apply opacity-60 shadow-lg;
-  transform: rotate(1deg) scale(1.01);
   transition: none;
   z-index: 1000;
 }
@@ -440,7 +439,7 @@
 }
 
 .flat-task-multiselect-clear {
-  @apply text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors duration-200;
+  @apply text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors;
 }
 
 .flat-task-multiselect-actions {
@@ -448,7 +447,7 @@
 }
 
 .flat-task-multiselect-delete {
-  @apply flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-destructive-foreground bg-destructive hover:bg-destructive/90 rounded-md cursor-pointer transition-all duration-200;
+  @apply flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-destructive-foreground bg-destructive hover:bg-destructive/90 rounded-md cursor-pointer transition;
 }
 
 .flat-task-multiselect-delete i {
@@ -462,7 +461,7 @@
 
 /* Group select button - three states */
 .flat-task-group-select-btn {
-  @apply flex items-center gap-1.5 px-2 py-1 text-xs rounded-md cursor-pointer transition-all duration-200 border;
+  @apply flex items-center gap-1.5 px-2 py-1 text-xs rounded-md cursor-pointer transition border;
 }
 
 .flat-task-group-select-btn.state-none {
@@ -488,7 +487,7 @@
 
 /* Delete button in group header */
 .flat-task-group-delete-btn {
-  @apply flex items-center justify-center w-6 h-6 rounded-md cursor-pointer transition-all duration-200 bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground;
+  @apply flex items-center justify-center w-6 h-6 rounded-md cursor-pointer transition bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground;
 }
 
 .flat-task-group-delete-btn i {
@@ -537,7 +536,7 @@
 
 /* 次要操作在悬停、行内焦点或键盘聚焦时出现；始终保留空间，不挤动正文 */
 .flat-task-actions-reveal {
-  @apply opacity-0 transition-opacity duration-150;
+  @apply opacity-0 transition-opacity;
 }
 
 .flat-task-item:hover .flat-task-actions-reveal,

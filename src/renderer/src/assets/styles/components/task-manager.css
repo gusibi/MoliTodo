@@ -62,7 +62,7 @@
 
 /* 内联搜索框样式 */
 .task-manager-inline-search {
-  @apply flex items-center bg-background border border-border rounded-lg px-3 min-w-[200px] transition-all duration-300 h-9; /* 固定高度 */
+  @apply flex items-center bg-background border border-border rounded-lg px-3 min-w-[200px] transition h-9; /* 固定高度 */
 }
 
 .task-manager-inline-search-icon {
@@ -74,12 +74,12 @@
 }
 
 .task-manager-inline-clear {
-  @apply ml-2 w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors duration-200 flex-shrink-0;
+  @apply ml-2 w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0;
 }
 
 /* 按钮外观由基础组件 IconButton 与调用处工具类统一提供 */
 .task-manager-action-btn {
-  @apply transition-colors duration-200;
+  @apply transition-colors;
 }
 
 /* 搜索区域样式 */
@@ -96,11 +96,11 @@
 }
 
 .task-manager-search-input {
-  @apply w-full pl-10 pr-10 py-3 border border-input rounded-lg bg-muted text-foreground text-sm transition-all duration-200 focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/10;
+  @apply w-full pl-10 pr-10 py-3 border border-input rounded-lg bg-muted text-foreground text-sm transition focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/10;
 }
 
 .task-manager-clear-search {
-  @apply absolute right-4 bg-transparent border-none text-muted-foreground cursor-pointer p-1 rounded transition-all duration-200 hover:text-foreground hover:bg-accent;
+  @apply absolute right-4 bg-transparent border-none text-muted-foreground cursor-pointer p-1 rounded transition hover:text-foreground hover:bg-accent;
 }
 
 .task-manager-search-results-info {
@@ -117,7 +117,7 @@
 
 /* 视图容器 - 可滚动区域 */
 .task-manager-views-container {
-  /* Default styles for list view */
+  overflow-x: hidden;
   /* Hide scrollbar but keep functionality */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
@@ -152,7 +152,7 @@
 /* 自定义 Tooltip 样式 */
 .task-manager-custom-tooltip {
   @apply bg-popover text-popover-foreground px-3 py-1.5 rounded-md text-xs pointer-events-none shadow-lg;
-  animation: tooltip-fade-in 0.2s ease-out;
+  animation: tooltip-fade-in var(--motion-enter) var(--motion-ease);
   max-width: 300px;
   min-width: 120px;
   white-space: pre-wrap; /* 支持换行 */
@@ -175,11 +175,6 @@
   }
 }
 
-/* 挤压式布局样式 */
-.task-views-container {
-  @apply transition-all duration-300 ease-in-out;
-}
-
 .task-views-container.layout-flex {
   display: flex;
   height: 100%;
@@ -189,12 +184,6 @@
   display: flex;
   height: 100%;
 }
-
-.task-list-container {
-  @apply flex-1 min-w-0 transition-all duration-300 ease-in-out;
-}
-
-
 
 /* 任务视图容器 - 列表视图使用 flex 布局实现左锚定右收缩 */
 .task-manager-views-flex {
@@ -224,25 +213,6 @@
   @apply absolute inset-0 z-50 flex items-stretch justify-end;
 }
 
-
-
-/* Vue 过渡效果 - 简化为淡入淡出，移除滑动效果 */
-.kanban-edit-panel-enter-active {
-  transition: opacity 0.2s ease-out;
-}
-
-.kanban-edit-panel-leave-active {
-  transition: opacity 0.15s ease-in;
-}
-
-.kanban-edit-panel-enter-from {
-  opacity: 0;
-}
-
-.kanban-edit-panel-leave-to {
-  opacity: 0;
-}
-
 .kanban-edit-panel-backdrop {
   @apply absolute inset-0 bg-black/20 backdrop-blur-sm;
 }
@@ -250,82 +220,33 @@
 .kanban-edit-panel-container {
   @apply relative bg-background shadow-2xl border-l border-border;
   @apply w-full max-w-md max-h-full overflow-hidden;
-  /* 默认状态 */
-  transform: translateX(0);
 }
 
-/* ========================================
-   视图切换过渡动画
-   ======================================== */
-
-/* 视图淡入淡出动画 */
-.view-fade-enter-active {
-  animation: view-fade-in 0.25s ease-out;
+/* 先分配最终宽度，避免长列表在每一帧重新换行。 */
+.edit-panel-slide-enter-active,
+.kanban-edit-panel-enter-active,
+.kanban-edit-panel-enter-active .kanban-edit-panel-container {
+  transition: opacity var(--motion-enter) var(--motion-ease), translate var(--motion-panel) var(--motion-ease);
 }
 
-.view-fade-leave-active {
-  animation: view-fade-out 0.2s ease-in;
+.edit-panel-slide-leave-active,
+.kanban-edit-panel-leave-active,
+.kanban-edit-panel-leave-active .kanban-edit-panel-container {
+  transition: opacity var(--motion-fast) var(--motion-exit), translate var(--motion-fast) var(--motion-exit);
+  pointer-events: none;
 }
 
-@keyframes view-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.kanban-edit-panel-enter-from,
+.kanban-edit-panel-leave-to {
+  opacity: 0;
 }
 
-@keyframes view-fade-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-  }
-}
-
-/* ========================================
-   编辑面板滑入滑出动画
-   ======================================== */
-
-/* 列表视图的右侧编辑面板 - 宽度展开动画（左锚定右收缩） */
-.edit-panel-slide-enter-active {
-  animation: edit-panel-expand 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.edit-panel-slide-leave-active {
-  animation: edit-panel-collapse 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes edit-panel-expand {
-  from {
-    flex-basis: 0;
-    max-width: 0;
-    opacity: 0;
-  }
-  to {
-    flex-basis: 400px;
-    max-width: 400px;
-    opacity: 1;
-  }
-}
-
-@keyframes edit-panel-collapse {
-  from {
-    flex-basis: 400px;
-    max-width: 400px;
-    opacity: 1;
-  }
-  to {
-    flex-basis: 0;
-    max-width: 0;
-    opacity: 0;
-  }
+.edit-panel-slide-enter-from,
+.edit-panel-slide-leave-to,
+.kanban-edit-panel-enter-from .kanban-edit-panel-container,
+.kanban-edit-panel-leave-to .kanban-edit-panel-container {
+  opacity: 0;
+  translate: 12px 0;
 }
 
 /* 列表容器 - flex 子元素，自动填充剩余空间 */
@@ -333,11 +254,6 @@
   @apply h-full overflow-auto;
   flex: 1 1 auto;
   min-width: 0; /* 允许收缩到内容以下 */
-  transition: flex 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.task-list-container.with-edit-panel {
-  /* 有编辑面板时，列表仍然自动填充剩余空间 */
 }
 
 /* 列表视图的右侧编辑面板 - flex 子元素，固定宽度 */
@@ -349,115 +265,17 @@
   overflow: hidden;
 }
 
-/* ========================================
-   看板编辑面板动画优化
-   ======================================== */
-
-/* 看板编辑面板背景淡入 */
-.kanban-edit-panel-enter-active .kanban-edit-panel-backdrop {
-  animation: backdrop-fade-in 0.2s ease-out;
+/* 只对新挂载的内容淡入，切换时旧视图立即释放布局和焦点。 */
+.task-manager-views-container > :not(.edit-panel-container),
+.task-manager-inline-search,
+.task-manager-category-name {
+  animation: ui-fade-in var(--motion-enter) var(--motion-ease);
 }
-
-.kanban-edit-panel-leave-active .kanban-edit-panel-backdrop {
-  animation: backdrop-fade-out 0.2s ease-in;
-}
-
-@keyframes backdrop-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes backdrop-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-/* 看板编辑面板容器滑入 */
-.kanban-edit-panel-enter-active .kanban-edit-panel-container {
-  animation: kanban-panel-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.kanban-edit-panel-leave-active .kanban-edit-panel-container {
-  animation: kanban-panel-slide-out 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes kanban-panel-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes kanban-panel-slide-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-
-/* ========================================
-   搜索框展开收起动画
-   ======================================== */
-
-.task-manager-inline-search {
-  animation: search-expand 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes search-expand {
-  from {
-    opacity: 0;
-    width: 36px;
-    transform: scaleX(0.5);
-  }
-  to {
-    opacity: 1;
-    width: 200px;
-    transform: scaleX(1);
-  }
-}
-
-/* ========================================
-   响应式设计
-   ======================================== */
 
 @media (max-width: 768px) {
   .edit-panel-container {
     flex: 0 0 100%;
     max-width: 100%;
-  }
-
-  @keyframes edit-panel-expand {
-    from {
-      flex-basis: 0;
-      max-width: 0;
-      opacity: 0;
-    }
-    to {
-      flex-basis: 100%;
-      max-width: 100%;
-      opacity: 1;
-    }
-  }
-
-  @keyframes edit-panel-collapse {
-    from {
-      flex-basis: 100%;
-      max-width: 100%;
-      opacity: 1;
-    }
-    to {
-      flex-basis: 0;
-      max-width: 0;
-      opacity: 0;
-    }
   }
 
   .kanban-edit-panel-container {
