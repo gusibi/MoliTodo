@@ -243,9 +243,7 @@ const handleMouseDown = (event) => {
   let hasMoved = false
   let startTime = Date.now()
   let initialWindowPos = null
-  let lastIpcTime = 0
   let pendingUpdate = false
-  const ipcThrottle = 40 // IPC调用节流，25fps
   const floatingIcon = document.querySelector('.floating-icon')
 
   isDragging.value = true
@@ -289,35 +287,27 @@ const handleMouseDown = (event) => {
         hasMoved = true
         // 添加拖拽样式
         floatingIcon.classList.add('floating-icon--dragging')
-        // 确保开始时没有残留的transform
-        floatingIcon.style.transform = ''
       }
 
-      // 1. 立即更新视觉反馈（只位移不放大：窗口已铺满，放大边缘会被裁切）
-      floatingIcon.style.transform = `translate(${deltaX}px, ${deltaY}px)`
+      // 窗口移动本身即视觉反馈；再对元素做 transform 会与窗口位移叠加，导致图标飞出视口
+      // 用 pendingUpdate 限流，让窗口尽快跟上光标
+      if (initialWindowPos && !pendingUpdate) {
+        pendingUpdate = true
 
-      // 2. 节流的IPC调用 - 让真实窗口跟上视觉元素
-      if (initialWindowPos) {
-        const now = Date.now()
-        if (now - lastIpcTime >= ipcThrottle && !pendingUpdate) {
-          lastIpcTime = now
-          pendingUpdate = true
-
-          const newPosition = {
-            x: initialWindowPos.x + deltaX,
-            y: initialWindowPos.y + deltaY
-          }
-
-          // 异步更新真实窗口位置，不阻塞UI
-          window.electronAPI.drag.dragWindow(newPosition)
-            .then(() => {
-              pendingUpdate = false
-            })
-            .catch((error) => {
-              console.error('窗口位置更新失败:', error)
-              pendingUpdate = false
-            })
+        const newPosition = {
+          x: initialWindowPos.x + deltaX,
+          y: initialWindowPos.y + deltaY
         }
+
+        // 异步更新真实窗口位置，不阻塞UI
+        window.electronAPI.drag.dragWindow(newPosition)
+          .then(() => {
+            pendingUpdate = false
+          })
+          .catch((error) => {
+            console.error('窗口位置更新失败:', error)
+            pendingUpdate = false
+          })
       }
     }
   }
@@ -352,29 +342,15 @@ const handleMouseDown = (event) => {
           await window.electronAPI.drag.dragWindow(finalPosition)
           console.log('最终位置已同步', finalPosition)
 
-          // 位置同步后，平滑地移除transform
-          floatingIcon.style.transition = 'transform 0.15s ease-out'
-          floatingIcon.style.transform = ''
-
           // 移除拖拽样式
           floatingIcon.classList.remove('floating-icon--dragging')
-
-          // 短暂延迟后移除transition，恢复默认
-          setTimeout(() => {
-            if (floatingIcon) {
-              floatingIcon.style.transition = ''
-            }
-          }, 150)
-
         } catch (error) {
           console.error('最终位置同步失败:', error)
           // 如果失败，也要清理样式
-          floatingIcon.style.transform = ''
           floatingIcon.classList.remove('floating-icon--dragging')
         }
       } else {
         // 如果没有初始位置，直接清理样式
-        floatingIcon.style.transform = ''
         floatingIcon.classList.remove('floating-icon--dragging')
       }
 

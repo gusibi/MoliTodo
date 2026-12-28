@@ -1321,18 +1321,27 @@ class IpcHandlers {
       return { x: 0, y: 0 };
     });
 
-    ipcMain.handle('start-drag', (event, position) => {
-      const senderWindow = this.getWindowFromEvent(event);
-      if (senderWindow && !senderWindow.isDestroyed()) {
-        senderWindow.setPosition(position.x, position.y);
+    // Windows 非 100% 缩放下 setPosition 会逐次撑大窗口（electron#9477），
+    // 统一改用 setBounds 并显式附带尺寸；悬浮窗尺寸取配置值，避免使用被撑大后的 getSize()
+    const moveWindow = (senderWindow, position) => {
+      if (!senderWindow || senderWindow.isDestroyed()) return;
+      let width, height;
+      if (senderWindow === this.windowManager.floatingWindow) {
+        const size = this.windowManager.getConfig().floatingIcon.size;
+        width = size;
+        height = size;
+      } else {
+        [width, height] = senderWindow.getSize();
       }
+      senderWindow.setBounds({ x: position.x, y: position.y, width, height });
+    };
+
+    ipcMain.handle('start-drag', (event, position) => {
+      moveWindow(this.getWindowFromEvent(event), position);
     });
 
     ipcMain.handle('drag-window', (event, position) => {
-      const senderWindow = this.getWindowFromEvent(event);
-      if (senderWindow && !senderWindow.isDestroyed()) {
-        senderWindow.setPosition(position.x, position.y);
-      }
+      moveWindow(this.getWindowFromEvent(event), position);
     });
 
     ipcMain.handle('end-drag', (event) => {

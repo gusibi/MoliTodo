@@ -40,6 +40,63 @@ test('悬浮图标窗口存在、置顶且图标按钮有可访问名称', async
   await expect(floatingIcon.getByRole('button', { name: 'MoliTodo' })).toBeVisible();
 });
 
+test('拖动悬浮图标只移动位置：窗口尺寸不变且图标不叠加位移', async ({ app, window }) => {
+  await window.waitForSelector('.task-manager, .today-overview', { timeout: 45000 });
+
+  const icon = await findWindow(app, (w) => {
+    const url = w.url();
+    return !url.includes('task-manager') && !url.includes('settings') && !url.includes('task-panel') && !url.includes('floating-task');
+  });
+  expect(icon).not.toBeNull();
+  await icon.waitForSelector('.floating-icon', { timeout: 30000 });
+
+  const readState = () => app.electronApp.evaluate(() => {
+    const wm = global.__moliTodoApp.windowManager;
+    const w = wm.floatingWindow;
+    const config = wm.getConfig().floatingIcon;
+    return { bounds: w.getBounds(), size: w.getSize(), configSize: config.size, configX: config.x, configY: config.y };
+  });
+
+  const initial = await readState();
+  expect(initial.size).toEqual([50, 50]);
+
+  let expectedX = initial.bounds.x;
+  let expectedY = initial.bounds.y;
+  for (const [dx, dy] of [[36, 24], [-18, 12]]) {
+    const transformDuringDrag = await icon.evaluate(async ({ dx, dy }) => {
+      const el = document.querySelector('.floating-icon');
+      const startScreenX = 400;
+      const startScreenY = 400;
+      el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, screenX: startScreenX, screenY: startScreenY }));
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, button: 0, screenX: startScreenX + dx, screenY: startScreenY + dy }));
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      const transform = el.style.transform;
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, screenX: startScreenX + dx, screenY: startScreenY + dy }));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      return transform;
+    }, { dx, dy });
+
+    expect(transformDuringDrag).toBe('');
+    expectedX += dx;
+    expectedY += dy;
+    await expect.poll(async () => {
+      const state = await readState();
+      return { bounds: [state.bounds.x, state.bounds.y], size: state.size };
+    }).toEqual({ bounds: [expectedX, expectedY], size: [50, 50] });
+  }
+
+  const afterDrag = await readState();
+  expect(afterDrag.configX).toBe(expectedX);
+  expect(afterDrag.configY).toBe(expectedY);
+
+  // 配置修改尺寸（含缩小）时窗口跟随配置，存在最小尺寸棘轮时也不会卡在旧尺寸
+  await app.electronApp.evaluate(() => global.__moliTodoApp.windowManager.updateConfig('floatingIcon.size', 80));
+  await expect.poll(async () => (await readState()).size).toEqual([80, 80]);
+  await app.electronApp.evaluate(() => global.__moliTodoApp.windowManager.updateConfig('floatingIcon.size', 50));
+  await expect.poll(async () => (await readState()).size).toEqual([50, 50]);
+});
+
 test('任务面板显示/隐藏，新增任务跨窗口同步到主窗口', async ({ app, window }) => {
   await window.waitForSelector('.task-manager, .today-overview', { timeout: 45000 });
 

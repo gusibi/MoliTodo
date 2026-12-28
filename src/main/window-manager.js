@@ -20,6 +20,7 @@ const REMINDER_POPUP_MAX_HEIGHT = 500;
 class WindowManager {
   constructor(appInstance = null) {
     this.floatingWindow = null;
+    this._floatingIconSize = null;
     this.taskPanelWindow = null;
     this.menuBarPanelWindow = null;
     this.taskManagerWindow = null;
@@ -152,6 +153,7 @@ class WindowManager {
 
     this.floatingWindow.on('closed', () => {
       this.floatingWindow = null;
+      this._floatingIconSize = null;
     });
   }
 
@@ -967,7 +969,13 @@ class WindowManager {
 
     const config = this.configStore.get('floatingIcon');
 
-    this.floatingWindow.setSize(config.size, config.size);
+    // resizable:false 的窗口在非 100% 缩放下 setSize 只能变大不能变小（electron#15560），
+    // 先解除最小尺寸棘轮；仅在配置尺寸变化时重设，避免重复 setSize 导致位置漂移
+    if (this._floatingIconSize !== config.size) {
+      this.floatingWindow.setMinimumSize(config.size, config.size);
+      this.floatingWindow.setSize(config.size, config.size);
+      this._floatingIconSize = config.size;
+    }
     this.floatingWindow.setOpacity(config.opacity / 100);
 
     if (config.visible) {
